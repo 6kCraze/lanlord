@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Lanlord network report</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0d1117; --panel: #151b23; --line: #2b3440; --text: #e6edf3; --muted: #9aa7b4; --accent: #5cc8b0;
+  --critical: #ff6b81; --high: #ff9257; --medium: #e8bd4a; --low: #6cb2f7; --info: #9aa7b4; --good: #5cc88a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 40px 24px 64px; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -.01em; }
+h2 { font-size: 19px; margin: 44px 0 14px; }
+h3 { font-size: 16px; margin: 0; }
+p { margin: 0 0 10px; }
+a { color: var(--accent); }
+code, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; }
+.brand { color: var(--accent); font-weight: 600; margin-bottom: 4px; }
+.muted { color: var(--muted); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
+.summary { display: grid; grid-template-columns: 150px 1fr; gap: 28px; align-items: center; margin-top: 26px; }
+.ring { display: block; width: 150px; height: 150px; }
+.ring circle { fill: none; stroke-width: 9; stroke: var(--line); }
+.ring .value { stroke-linecap: round; }
+.ring text { fill: var(--text); text-anchor: middle; font-family: inherit; }
+.ring .letter { font-size: 40px; font-weight: 700; }
+.ring .score { font-size: 11px; fill: var(--muted); }
+.grade-A .value, .grade-B .value { stroke: var(--good); }
+.grade-C .value { stroke: var(--medium); }
+.grade-D .value { stroke: var(--high); }
+.grade-F .value { stroke: var(--critical); }
+.summary ul { margin: 0; padding-left: 18px; }
+.summary .facts { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 18px 0 0; padding-left: 0; list-style: none; }
+.facts strong { font-size: 18px; margin-right: 4px; }
+.critical { color: var(--critical); } .high { color: var(--high); } .medium { color: var(--medium); }
+.low { color: var(--low); } .info { color: var(--info); }
+.finding { margin-bottom: 14px; break-inside: avoid; }
+.finding header { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 12px; }
+.badge { border: 1px solid currentColor; border-radius: 5px; padding: 0 8px; font-size: 13px; font-weight: 600; }
+dl { display: grid; grid-template-columns: 130px 1fr; gap: 8px 16px; margin: 0; }
+dt { color: var(--muted); } dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+dd ul { margin: 0; padding: 0; list-style: none; }
+.scroll { overflow-x: auto; padding: 4px 18px; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; color: var(--muted); font-weight: 500; font-size: 13px; }
+th, td { padding: 11px 14px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+tr:last-child td { border-bottom: 0; }
+tr { break-inside: avoid; }
+footer { margin-top: 44px; color: var(--muted); font-size: 13px; }
+@media (max-width: 640px) {
+  .summary, dl { grid-template-columns: 1fr; } dl { gap: 2px; } dd { margin-bottom: 8px; }
+  table { min-width: 640px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --panel: #fff; --line: #c9d1d9; --text: #111820; --muted: #4d5966; --accent: #0b6b58;
+    --critical: #b3142f; --high: #a84300; --medium: #7a5a00; --low: #1558a0; --info: #4d5966; --good: #1a7340; }
+  body { font-size: 11pt; } main { max-width: none; padding: 0; }
+  .scroll { overflow: visible; } h2 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="brand">Lanlord</p>
+  <h1>Network exposure report</h1>
+  <p class="muted">{{if .Scan}}{{clean .Scan.Target}}, scanned {{when .Scan.StartedAt}}{{else}}No scan has been recorded yet{{end}}</p>
+</header>
+
+<section class="panel summary" aria-label="Summary">
+  <svg class="ring grade-{{.Grade.Letter}}" viewBox="0 0 120 120" role="img" aria-label="Grade {{.Grade.Letter}}, score {{.Grade.Score}} out of 100">
+    <circle cx="60" cy="60" r="52"/>
+    {{if gt .Grade.Score 0}}<circle class="value" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="{{.Grade.Score}} 100" transform="rotate(-90 60 60)"/>{{end}}
+    <text class="letter" x="60" y="68">{{.Grade.Letter}}</text>
+    <text class="score" x="60" y="86">{{if eq .Grade.Letter "-"}}not graded{{else}}{{.Grade.Score}} of 100{{end}}</text>
+  </svg>
+  <div>
+    <h3>Why this grade</h3>
+    <ul>{{range .Grade.Reasons}}<li>{{clean .}}</li>{{else}}<li>No explanation was recorded.</li>{{end}}</ul>
+    <ul class="facts">
+      <li><strong>{{len .Rows}}</strong>devices</li>
+      <li><strong>{{.OpenPorts}}</strong>open ports</li>
+      {{range severities}}<li class="{{.}}"><strong>{{index $.Grade.Counts .}}</strong>{{.}}</li>
+      {{end}}
+    </ul>
+  </div>
+</section>
+
+<h2>Findings</h2>
+{{range .Grade.Findings}}
+<article class="panel finding">
+  <header>
+    <span class="badge {{.Severity}}">{{.Severity}}</span>
+    <h3>{{clean .Title}}</h3>
+    <span class="muted mono">{{clean .IP}}{{if .Port}} port {{.Port}}{{end}}</span>
+    <span class="muted mono">{{clean .RuleID}}</span>
+  </header>
+  <dl>
+    <dt>Observed</dt><dd>{{clean .Evidence}}</dd>
+    <dt>Why it matters</dt><dd>{{clean .Why}}</dd>
+    <dt>What to do</dt><dd>{{clean .Fix}}</dd>
+    {{if .References}}<dt>References</dt><dd><ul>{{range .References}}<li><a href="{{.URL}}" rel="noopener noreferrer">{{clean .Framework}} {{clean .ID}}</a> {{clean .Title}}</li>{{end}}</ul></dd>{{end}}
+  </dl>
+</article>
+{{else}}
+<p class="panel">{{if .Rows}}No rule matched the ports that were scanned.{{else}}There is nothing to check until a scan finds a device.{{end}}</p>
+{{end}}
+
+<h2>Device inventory</h2>
+{{if .Rows}}
+<div class="panel scroll"><table>
+<thead><tr><th scope="col">Device</th><th scope="col">Address</th><th scope="col">Maker</th><th scope="col">Open ports</th></tr></thead>
+<tbody>
+{{range .Rows}}<tr>
+  <td>{{if .Label}}{{clean .Label}}{{else if .Hostname}}{{clean .Hostname}}{{else}}<span class="muted">Unnamed</span>{{end}}
+    {{if and .Label .Hostname}}<br><span class="muted">{{clean .Hostname}}</span>{{end}}
+    {{if .Gateway}}<br><span class="muted">Router</span>{{end}}{{if .Trusted}}<br><span class="muted">Marked as trusted</span>{{end}}</td>
+  <td class="mono">{{clean .IP}}{{if .MAC}}<br><span class="muted">{{clean .MAC}}</span>{{end}}</td>
+  <td>{{if .Vendor}}{{clean .Vendor}}{{else if .RandomMAC}}<span class="muted">Hidden by a private MAC address</span>{{else}}<span class="muted">Unknown</span>{{end}}</td>
+  <td>{{range .Services}}<div><span class="mono">{{.Port}}</span> {{if .Name}}{{clean .Name}}{{else}}unknown{{end}}{{if and .TLS (ne .Name "https")}} with TLS{{end}}{{if .Product}} <span class="muted">{{clean .Product}} {{clean .Version}}</span>{{end}}</div>{{else}}<span class="muted">None found</span>{{end}}</td>
+</tr>
+{{end}}</tbody></table></div>
+{{else}}<p class="panel">No devices were found.</p>{{end}}
+
+{{if .Absent}}
+<h2>Known devices not in this scan</h2>
+<p class="muted">These may be switched off, away, or outside the scanned range.</p>
+<div class="panel scroll"><table>
+<thead><tr><th scope="col">Device</th><th scope="col">Last address</th><th scope="col">Last seen</th></tr></thead>
+<tbody>{{range .Absent}}<tr>
+  <td>{{if .Label}}{{clean .Label}}{{else if .Host.Hostname}}{{clean .Host.Hostname}}{{else}}<span class="muted">Unnamed</span>{{end}}</td>
+  <td class="mono">{{clean .Host.IP}}</td><td>{{when .LastSeen}}</td>
+</tr>{{end}}</tbody></table></div>
+{{end}}
+
+<h2>Changes</h2>
+{{if .Changes}}
+<div class="panel scroll"><table>
+<thead><tr><th scope="col">When</th><th scope="col">Type</th><th scope="col">What changed</th></tr></thead>
+<tbody>{{range .Changes}}<tr><td>{{when .At}}</td><td>{{clean (kind .Kind)}}</td><td>{{clean .Summary}}</td></tr>
+{{end}}</tbody></table></div>
+{{else}}<p class="panel">No changes are recorded.</p>{{end}}
+
+<h2>Scope and limitations</h2>
+<div class="panel">
+  <dl>
+    {{if .Scan}}<dt>Target</dt><dd class="mono">{{clean .Scan.Target}}</dd>
+    <dt>Duration</dt><dd>{{.Duration}}</dd>
+    <dt>Ports checked</dt><dd>{{len .Scan.Ports}} TCP ports{{if .Scan.Ports}}: <span class="mono">{{ports .Scan.Ports}}</span>{{end}}</dd>{{end}}
+    <dt>What this shows</dt><dd>Which services answered on the network at the time of the scan. An open port is an exposure to review. It does not prove a vulnerability or a missing password.</dd>
+    <dt>Not tested</dt><dd>Passwords, software vulnerabilities, UDP services, Wi-Fi security, access from the internet, and any port not listed above.</dd>
+    <dt>May be missing</dt><dd>Devices that were asleep, switched off, blocking probes, or on another network segment.</dd>
+    <dt>May be wrong</dt><dd>Service names come from what each device says about itself, or from the port number where a finding is marked unconfirmed.</dd>
+    <dt>About the grade</dt><dd>It is Lanlord's own measure of visible exposure, useful for comparing your scans over time. It is not a certification or a compliance result.</dd>
+  </dl>
+</div>
+
+<footer>Generated by Lanlord on {{when .GeneratedAt}}. This file lists devices and addresses on a private network, so share it with care.</footer>
+</main>
+</body>
+</html>

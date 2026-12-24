@@ -16,6 +16,7 @@ type Service struct {
 	Protocol string `json:"protocol"` // "tcp"
 	State    string `json:"state"`
 	Name     string `json:"name"`              // "ssh", "http", ... or "unknown"
+	Guessed  bool   `json:"guessed"`           // Name came from the port number, not from a probe
 	Product  string `json:"product,omitempty"` // "OpenSSH"
 	Version  string `json:"version,omitempty"` // "9.6"
 	Banner   string `json:"banner,omitempty"`  // sanitized, printable, max 256 bytes
