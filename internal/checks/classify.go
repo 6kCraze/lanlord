@@ -85,6 +85,14 @@ type observed struct {
 }
 
 func classify(s model.Service) observed {
+	o := identify(s)
+	// A guessed name came from the port number, so it proves no more than
+	// the port does.
+	o.confirmed = o.confirmed && !s.Guessed
+	return o
+}
+
+func identify(s model.Service) observed {
 	name := strings.ToLower(strings.TrimSpace(s.Name))
 	switch name {
 	case "", "unknown", "tls", "ssl", "tcpwrapped":

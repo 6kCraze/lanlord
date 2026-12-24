@@ -138,7 +138,11 @@ func serviceEvidence(matched []observed) string {
 		case o.kind == kindUnidentified:
 			b.WriteString(" and the service could not be identified")
 		default:
-			fmt.Fprintf(&b, "; %s is assumed from the port number", o.kind)
+			assumed := string(o.kind)
+			if o.Guessed {
+				assumed = printable(o.Name)
+			}
+			fmt.Fprintf(&b, "; %s is assumed from the port number", assumed)
 		}
 		if o.Banner != "" {
 			// Quoting also escapes control and text-direction characters.

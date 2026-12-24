@@ -70,6 +70,20 @@ func TestHTMLContent(t *testing.T) {
 	}
 }
 
+func TestHTMLMarksGuessedNames(t *testing.T) {
+	const label = "(assumed from port)"
+	d := sample()
+	if strings.Contains(render(t, d), label) {
+		t.Error("probed names are marked as assumed")
+	}
+	d.Scan.Hosts[0].Services[0].Guessed = true
+	d.Grade = checks.Evaluate(d.Scan)
+	out := render(t, d)
+	if strings.Count(out, label) != 1 || !strings.Contains(out, "unconfirmed, based on port number") {
+		t.Error("guessed name is not marked as assumed")
+	}
+}
+
 func TestHTMLIsSelfContained(t *testing.T) {
 	out := render(t, sample())
 	if m := regexp.MustCompile(`(?i)<script|<link|<img|<iframe|\ssrc=|@import|url\(|\son\w+=|\sstyle=`).FindString(out); m != "" {

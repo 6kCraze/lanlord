@@ -123,7 +123,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; }
     {{if .Gateway}}<br><span class="muted">Router</span>{{end}}{{if .Trusted}}<br><span class="muted">Marked as trusted</span>{{end}}</td>
   <td class="mono">{{clean .IP}}{{if .MAC}}<br><span class="muted">{{clean .MAC}}</span>{{end}}</td>
   <td>{{if .Vendor}}{{clean .Vendor}}{{else if .RandomMAC}}<span class="muted">Hidden by a private MAC address</span>{{else}}<span class="muted">Unknown</span>{{end}}</td>
-  <td>{{range .Services}}<div><span class="mono">{{.Port}}</span> {{if .Name}}{{clean .Name}}{{else}}unknown{{end}}{{if and .TLS (ne .Name "https")}} with TLS{{end}}{{if .Product}} <span class="muted">{{clean .Product}} {{clean .Version}}</span>{{end}}</div>{{else}}<span class="muted">None found</span>{{end}}</td>
+  <td>{{range .Services}}<div><span class="mono">{{.Port}}</span> {{if .Name}}{{clean .Name}}{{else}}unknown{{end}}{{if and .TLS (ne .Name "https")}} with TLS{{end}}{{if .Guessed}} <span class="muted">(assumed from port)</span>{{end}}{{if .Product}} <span class="muted">{{clean .Product}} {{clean .Version}}</span>{{end}}</div>{{else}}<span class="muted">None found</span>{{end}}</td>
 </tr>
 {{end}}</tbody></table></div>
 {{else}}<p class="panel">No devices were found.</p>{{end}}

@@ -18,6 +18,8 @@ func svc(port int, name string) model.Service {
 
 func withTLS(s model.Service) model.Service { s.TLS = true; return s }
 
+func guessed(s model.Service) model.Service { s.Guessed = true; return s }
+
 func withBanner(s model.Service, banner string) model.Service { s.Banner = banner; return s }
 
 func host(n int, services ...model.Service) model.Host {
@@ -51,6 +53,8 @@ func TestRules(t *testing.T) {
 		{"001 telnet", host(5, svc(23, "telnet")), []string{"LL-001 high"}},
 		{"001 telnet on odd port", host(5, svc(2323, "telnet")), []string{"LL-001 high"}},
 		{"001 port only", host(5, svc(23, "unknown")), []string{"LL-001 medium"}},
+		{"001 guessed name", host(5, guessed(svc(23, "telnet"))), []string{"LL-001 medium"}},
+		{"001 one probed name confirms the finding", host(5, guessed(svc(23, "telnet")), svc(2323, "telnet")), []string{"LL-001 high"}},
 		{"001 name overrides port", host(5, svc(23, "ssh")), []string{"LL-013 info"}},
 		{"001 telnet over TLS", host(5, withTLS(svc(992, "telnet"))), nil},
 		{"002 ftp", host(5, svc(21, "ftp")), []string{"LL-002 medium"}},
@@ -75,10 +79,13 @@ func TestRules(t *testing.T) {
 		{"011 docker", host(5, svc(2375, "docker")), []string{"LL-011 critical"}},
 		{"011 docker seen in header", host(5, withBanner(svc(4000, "http"), "Server: Docker/27.0 (linux)")), []string{"LL-011 critical"}},
 		{"011 http on 2375", host(5, svc(2375, "http")), []string{"LL-011 high"}},
+		{"011 guessed docker", host(5, guessed(svc(2375, "docker"))), []string{"LL-011 high"}},
 		{"011 docker with TLS", host(5, withTLS(svc(2376, "docker"))), nil},
 		{"011 unnamed on TLS port", host(5, svc(2376, "unknown")), nil},
 		{"012 router page", gateway(svc(80, "http"), svc(8080, "http")), []string{"LL-012 medium"}},
 		{"012 router page over TLS", gateway(withTLS(svc(443, "http"))), nil},
+		{"012 guessed http", gateway(guessed(svc(80, "http"))), []string{"LL-012 low"}},
+		{"012 guessed https", gateway(guessed(svc(443, "https"))), nil},
 		{"012 https by name", gateway(svc(443, "https")), nil},
 		{"012 not the router", host(5, svc(80, "http")), nil},
 		{"012 docker on router is one cause", gateway(svc(2375, "http")), []string{"LL-011 high"}},
@@ -154,9 +161,11 @@ func TestEvidence(t *testing.T) {
 	if want := `TCP port 23 is open and was identified as telnet, with the response "login:\x1b[2J\u202e".`; f.Evidence != want {
 		t.Errorf("got  %s\nwant %s", f.Evidence, want)
 	}
-	f = get(svc(6379, "unknown"))
-	if !strings.Contains(f.Evidence, "assumed from the port number") || !strings.Contains(f.Title, "unconfirmed") {
-		t.Errorf("port-only match is not labeled: %+v", f)
+	for _, s := range []model.Service{svc(6379, "unknown"), guessed(svc(6379, "redis"))} {
+		f = get(s)
+		if f.Evidence != "TCP port 6379 is open; redis is assumed from the port number." || !strings.Contains(f.Title, "unconfirmed") {
+			t.Errorf("port-only match is not labeled: %+v", f)
+		}
 	}
 }
 
