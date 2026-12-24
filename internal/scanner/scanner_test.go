@@ -198,7 +198,7 @@ func TestScanCancelled(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			s := (&fakeNet{}).scanner()
-				tt.setup(s)
+			tt.setup(s)
 			ctx, cancel := context.WithCancel(t.Context())
 			defer cancel()
 			time.AfterFunc(200*time.Millisecond, cancel)
