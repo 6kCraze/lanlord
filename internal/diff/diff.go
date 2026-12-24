@@ -179,7 +179,7 @@ func comparePair(pair Pair, comparable map[int]bool, add func(model.Change)) {
 			c.Kind, c.Before = model.PortClosed, serviceText(old)
 			c.Summary = fmt.Sprintf("Port %d (%s) closed on %s.", port, c.Before, name)
 		case wasOpen && isOpen && serviceChanged(old, now):
-			if unknown(now.Name) {
+			if !confirmed(now) && confirmed(old) {
 				now.Name = old.Name
 			}
 			c.Kind, c.Before, c.After = model.ServiceChanged, serviceText(old), serviceText(now)
@@ -216,15 +216,19 @@ func byPort(services []model.Service) map[int]model.Service {
 }
 
 // serviceChanged ignores details that went missing. A slow reply or a dropped
-// banner means we learned less this time, not that the service changed.
+// banner means we learned less this time, not that the service changed. For the
+// same reason names only count when a probe confirmed both of them.
 func serviceChanged(old, now model.Service) bool {
-	return !unknown(now.Name) && now.Name != old.Name ||
+	return confirmed(old) && confirmed(now) && now.Name != old.Name ||
 		now.Product != "" && now.Product != old.Product ||
 		now.Version != "" && now.Version != old.Version
 }
 
-// The scanner writes "unknown" where it could not identify a service.
-func unknown(name string) bool { return name == "" || name == "unknown" }
+// confirmed reports whether the service itself revealed its name, rather than
+// the scanner guessing from the port number or giving up with "unknown".
+func confirmed(s model.Service) bool {
+	return !s.Guessed && s.Name != "" && s.Name != "unknown"
+}
 
 func serviceText(s model.Service) string {
 	name := s.Name

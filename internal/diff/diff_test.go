@@ -174,6 +174,40 @@ func TestCompare(t *testing.T) {
 	}
 }
 
+func TestUnconfirmedServiceNames(t *testing.T) {
+	guess := func(name, product, version string) model.Service {
+		s := svc(80, name, product, version)
+		s.Guessed = true
+		return s
+	}
+	tests := []struct {
+		name     string
+		old, now model.Service
+		want     string // "before>after", empty for no change
+	}{
+		{"guess then confirmed", guess("http", "", ""), svc(80, "ssh", "", ""), ""},
+		{"confirmed then guess", svc(80, "ssh", "", ""), guess("http", "", ""), ""},
+		{"both guessed", guess("http", "", ""), guess("http-alt", "", ""), ""},
+		{"unknown then confirmed", svc(80, "unknown", "", ""), svc(80, "ssh", "", ""), ""},
+		{"confirmed then unknown", svc(80, "ssh", "", ""), svc(80, "unknown", "", ""), ""},
+		{"both confirmed", svc(80, "http", "", ""), svc(80, "ssh", "", ""), "http>ssh"},
+		{"product still counts", guess("http", "nginx", ""), guess("http", "Apache", ""), "http nginx>http Apache"},
+		{"version still counts, confirmed name kept", svc(80, "ssh", "X", "1"), guess("http", "X", "2"), "ssh X 1>ssh X 2"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ports := []int{80}
+			got := ""
+			for _, c := range Compare(scan(ports, host("10.0.0.1", macA, tt.old)), scan(ports, host("10.0.0.1", macA, tt.now)), nil) {
+				got += c.Before + ">" + c.After
+			}
+			if got != tt.want {
+				t.Errorf("got %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestCompareIsDeterministic(t *testing.T) {
 	var ports []int
 	var services []model.Service
