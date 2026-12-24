@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Lanlord</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" id="skip-link">Skip to content</a>
+  <div class="shell">
+    <header class="sidebar">
+      <a class="brand" href="#/" aria-label="Lanlord overview">
+        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path class="brand-hex" d="M16 3l11.3 6.5v13L16 29 4.7 22.5v-13z"/>
+          <path class="brand-l" d="M13 10v11h7.5"/>
+        </svg>
+        <span>Lanlord</span>
+      </a>
+      <nav id="nav" aria-label="Main"></nav>
+      <div class="sidebar-foot">
+        <p id="connection" class="connection" data-state="connecting">Connecting</p>
+        <p id="version" class="version"></p>
+      </div>
+    </header>
+    <div class="workspace">
+      <div class="topbar" id="topbar"></div>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <main id="main" tabindex="-1"></main>
+    </div>
+  </div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">The Lanlord dashboard needs JavaScript. Scans and reports are also available from the command line.</p></noscript>
+</body>
+</html>
