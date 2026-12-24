@@ -105,11 +105,22 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; }
     <dt>Observed</dt><dd>{{clean .Evidence}}</dd>
     <dt>Why it matters</dt><dd>{{clean .Why}}</dd>
     <dt>What to do</dt><dd>{{clean .Fix}}</dd>
+    {{if .Note}}<dt>Policy</dt><dd>{{clean .Note}}</dd>{{end}}
     {{if .References}}<dt>References</dt><dd><ul>{{range .References}}<li><a href="{{.URL}}" rel="noopener noreferrer">{{clean .Framework}} {{clean .ID}}</a> {{clean .Title}}</li>{{end}}</ul></dd>{{end}}
   </dl>
 </article>
 {{else}}
 <p class="panel">{{if .Rows}}No rule matched the ports that were scanned.{{else}}There is nothing to check until a scan finds a device.{{end}}</p>
+{{end}}
+
+{{if .Grade.Accepted}}
+<h2>Accepted risks</h2>
+<div class="panel scroll"><table>
+<thead><tr><th scope="col">Finding</th><th scope="col">Address</th><th scope="col">Decision</th></tr></thead>
+<tbody>
+{{range .Grade.Accepted}}<tr><td>{{clean .Title}}<br><span class="muted mono">{{clean .RuleID}}</span></td><td class="mono">{{clean .IP}}{{if .Port}} port {{.Port}}{{end}}</td><td>{{clean .Note}}</td></tr>
+{{end}}</tbody>
+</table></div>
 {{end}}
 
 <h2>Device inventory</h2>

@@ -64,7 +64,7 @@ func ValidateTarget(target string, allowPublic bool) (netip.Prefix, error) {
 		}
 	}
 	if !allowPublic && !isPrivate(prefix) {
-		return netip.Prefix{}, fmt.Errorf("%s is a public address range: Lanlord only scans private networks. Use --allow-public only for systems you own or may test", prefix)
+		return netip.Prefix{}, fmt.Errorf("%s is a public address range: Lanlord scans private networks only (the terminal command has --allow-public, for systems you own or may test)", prefix)
 	}
 	return prefix, nil
 }

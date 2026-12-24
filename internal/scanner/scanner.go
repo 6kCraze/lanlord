@@ -19,6 +19,7 @@ import (
 	"net"
 	"net/netip"
 	"os"
+	"runtime"
 	"slices"
 	"sync"
 	"sync/atomic"
@@ -42,6 +43,10 @@ const (
 
 	defaultIOTimeout = 2 * time.Second
 	dnsTimeout       = time.Second
+	// Linux gives up on a silent neighbor after 8 seconds: a 5 second delay and
+	// three requests one second apart.
+	confirmTimeout = 10 * time.Second
+	confirmPoll    = 500 * time.Millisecond
 	// Hosts are scanned in small groups. One at a time would aim every worker
 	// at a single fragile device; all at once would delay the first result.
 	hostGroup = 16
@@ -51,7 +56,7 @@ const (
 // with the operating system, so tests replace them to be deterministic.
 type Scanner struct {
 	dial       func(ctx context.Context, network, address string) (net.Conn, error)
-	neighbors  func(ctx context.Context) (map[netip.Addr]string, error)
+	neighbors  func(ctx context.Context) (map[netip.Addr]neighbor, error)
 	gateway    func(ctx context.Context) (netip.Addr, bool)
 	localAddrs func() ([]localAddr, error)
 	lookupAddr func(ctx context.Context, ip string) ([]string, error)
@@ -98,6 +103,7 @@ func (s *Scanner) Scan(ctx context.Context, opts model.ScanOptions, emit func(mo
 		timeout: withDefault(opts.Timeout, defaultTimeout, maxTimeout),
 		events:  &emitter{scanID: newScanID(started), emit: emit},
 		hosts:   make(map[netip.Addr]*model.Host),
+		reached: make(map[netip.Addr]bool),
 		local:   make(map[netip.Addr]localAddr),
 	}
 	perSec := withDefault(opts.RatePerSec, defaultRate, maxRate)
@@ -152,6 +158,8 @@ type run struct {
 
 	mu    sync.Mutex
 	hosts map[netip.Addr]*model.Host
+	// reached holds addresses our packets were at least sent to.
+	reached map[netip.Addr]bool
 }
 
 func (r *run) scan(ctx context.Context) ([]model.Host, error) {
@@ -218,11 +226,12 @@ func (r *run) discover(ctx context.Context) error {
 		return nil // loopback has no ARP
 	}
 
-	table, err := r.neighbors(ctx)
+	table, err := r.confirmNeighbors(ctx)
 	if err != nil {
-		// Without MACs every device would change identity, so the comparison
-		// with the previous scan would be nonsense. Failing is more honest.
-		return fmt.Errorf("read neighbor table: %w", err)
+		return err
+	}
+	if r.blocked(table) {
+		return errBlocked
 	}
 	for _, addr := range slices.SortedFunc(mapKeys(table), netip.Addr.Compare) {
 		if !isHostAddr(r.prefix, addr) {
@@ -230,10 +239,61 @@ func (r *run) discover(ctx context.Context) error {
 		}
 		r.addHost(addr, 0)
 		if _, isSelf := r.local[addr]; !isSelf {
-			r.setMAC(addr, table[addr])
+			r.setMAC(addr, table[addr].mac)
 		}
 	}
 	return nil
+}
+
+// confirmNeighbors returns the neighbor table without devices that have left.
+//
+// A silent device, such as a sleeping phone or a firewalled PC, is known only
+// from the table, which also remembers devices long gone. Sending to a doubtful
+// entry makes the kernel ask for the address again, so we do that and give the
+// device time to answer.
+func (r *run) confirmNeighbors(ctx context.Context) (map[netip.Addr]neighbor, error) {
+	deadline := time.Now().Add(confirmTimeout)
+	// Being heard from once during the scan is enough. The kernel's own
+	// confirmation can lapse while we wait for another device.
+	confirmed := make(map[netip.Addr]neighbor)
+	for {
+		table, err := r.neighbors(ctx)
+		if err != nil {
+			// Without MACs every device would change identity, so the comparison
+			// with the previous scan would be nonsense. Failing is more honest.
+			return nil, fmt.Errorf("read neighbor table: %w", err)
+		}
+		var doubtful []netip.Addr
+		for addr, n := range table {
+			if n.recent || r.hasHost(addr) {
+				confirmed[addr] = n
+			} else if _, ok := confirmed[addr]; !ok && isHostAddr(r.prefix, addr) {
+				doubtful = append(doubtful, addr)
+			}
+		}
+		if len(doubtful) == 0 || time.Now().After(deadline) {
+			return confirmed, nil
+		}
+		err = forEach(ctx, r.workers, slices.Values(doubtful), func(ctx context.Context, addr netip.Addr) error {
+			conn, latency, err := r.connect(ctx, netip.AddrPortFrom(addr, uint16(discoveryPorts[0])))
+			if conn != nil {
+				conn.Close()
+			}
+			if err == nil || hostAnswered(err) {
+				r.addHost(addr, latency)
+				return nil
+			}
+			return fatal(ctx, err)
+		})
+		if err != nil {
+			return nil, err
+		}
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(confirmPoll):
+		}
+	}
 }
 
 func mapKeys[K comparable, V any](m map[K]V) iter.Seq[K] {
@@ -392,7 +452,42 @@ func (r *run) connect(ctx context.Context, ap netip.AddrPort) (net.Conn, time.Du
 	defer cancel()
 	start := time.Now()
 	conn, err := r.dial(dialCtx, "tcp4", ap.String())
-	return conn, time.Since(start), err
+	latency := time.Since(start)
+	if !errors.Is(err, syscall.EHOSTUNREACH) {
+		r.mu.Lock()
+		r.reached[ap.Addr()] = true
+		r.mu.Unlock()
+	}
+	return conn, latency, err
+}
+
+// errBlocked explains the usual cause. macOS refuses connections to the local
+// network until the user allows them, and reports "no route to host", which is
+// exactly what an absent device looks like.
+var errBlocked = func() error {
+	hint := "check this computer's firewall"
+	if runtime.GOOS == "darwin" {
+		hint = "open System Settings > Privacy & Security > Local Network, allow the app you run Lanlord from (such as Terminal), then restart that app"
+	}
+	return errors.New("this computer is blocking Lanlord from reaching the network, so a scan would wrongly look clean: " + hint)
+}()
+
+// blocked reports whether devices known to be here were all unreachable. One
+// may refuse us, but not every one of them.
+func (r *run) blocked(present map[netip.Addr]neighbor) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	others := 0
+	for addr, n := range present {
+		if _, self := r.local[addr]; self || !n.recent || !isHostAddr(r.prefix, addr) {
+			continue
+		}
+		if r.reached[addr] {
+			return false
+		}
+		others++
+	}
+	return others > 0
 }
 
 // hostAnswered reports whether a failed connect still proves a host is there:

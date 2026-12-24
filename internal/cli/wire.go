@@ -29,13 +29,18 @@ func realDeps() deps {
 		target:       normalizeTarget,
 		parsePorts:   scanner.ParsePorts,
 		evaluate:     checks.Evaluate,
-		writeJSON:    func(w io.Writer, r results) error { return report.JSON(w, reportData(r)) },
-		writeHTML:    func(w io.Writer, r results) error { return report.HTML(w, reportData(r)) },
-		serve:        serveReal,
-		demoServe:    serveDemo,
-		demoScanner:  demo.NewScanner,
-		demoOpen:     func(ctx context.Context) (inventory, error) { return openDemo(ctx) },
-		openBrowser:  openBrowser,
+		loadPolicy:   loadPolicy,
+		notify:       notifyDesktop,
+		writeCSV: func(devices, findings io.Writer, r results) error {
+			return errors.Join(report.DevicesCSV(devices, reportData(r)), report.FindingsCSV(findings, reportData(r)))
+		},
+		writeJSON:   func(w io.Writer, r results) error { return report.JSON(w, reportData(r)) },
+		writeHTML:   func(w io.Writer, r results) error { return report.HTML(w, reportData(r)) },
+		serve:       serveReal,
+		demoServe:   serveDemo,
+		demoScanner: demo.NewScanner,
+		demoOpen:    func(ctx context.Context) (inventory, error) { return openDemo(ctx) },
+		openBrowser: openBrowser,
 	}
 }
 
@@ -67,12 +72,16 @@ func reportData(r results) report.Data {
 }
 
 func serveReal(ctx context.Context, cfg serveConfig) error {
+	evaluate, err := loadPolicy(cfg.policy)
+	if err != nil {
+		return err
+	}
 	st, err := store.Open(cfg.db)
 	if err != nil {
 		return err
 	}
 	defer st.Close()
-	return runServer(ctx, server.Config{Addr: cfg.addr, Store: st, Scanner: scanner.New(), DefaultTarget: cfg.target, Version: Version})
+	return runServer(ctx, server.Config{Addr: cfg.addr, Store: st, Scanner: scanner.New(), Evaluate: evaluate, DefaultTarget: cfg.target, Version: Version})
 }
 
 func serveDemo(ctx context.Context, cfg serveConfig) error {

@@ -33,6 +33,7 @@ func JSON(w io.Writer, d Data) error {
 	d.Changes = orEmpty(d.Changes)
 	d.Grade.Reasons = orEmpty(d.Grade.Reasons)
 	d.Grade.Findings = orEmpty(d.Grade.Findings)
+	d.Grade.Accepted = orEmpty(d.Grade.Accepted)
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
 	if err := enc.Encode(d); err != nil {

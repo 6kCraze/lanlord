@@ -22,7 +22,7 @@ import (
 type fakeNet struct {
 	open    map[string]string // "ip:port" to a loopback listener
 	refuses map[string]bool   // hosts that reset connections to closed ports
-	arp     map[netip.Addr]string
+	arp     map[netip.Addr]neighbor
 	local   []localAddr
 }
 
@@ -37,7 +37,7 @@ func (f *fakeNet) scanner() *Scanner {
 			}
 			return nil, &net.OpError{Op: "dial", Err: syscall.EHOSTUNREACH}
 		},
-		neighbors:  func(context.Context) (map[netip.Addr]string, error) { return f.arp, nil },
+		neighbors:  func(context.Context) (map[netip.Addr]neighbor, error) { return f.arp, nil },
 		gateway:    func(context.Context) (netip.Addr, bool) { return netip.MustParseAddr("192.168.1.1"), true },
 		localAddrs: func() ([]localAddr, error) { return f.local, nil },
 		lookupAddr: func(_ context.Context, ip string) ([]string, error) {
@@ -55,11 +55,11 @@ func TestScan(t *testing.T) {
 	f := &fakeNet{
 		open:    map[string]string{"192.168.1.1:22": ssh, "192.168.1.1:2222": ssh},
 		refuses: map[string]bool{"192.168.1.1": true, "192.168.1.10": true},
-		arp: map[netip.Addr]string{
-			netip.MustParseAddr("192.168.1.1"):   "b8:27:eb:00:00:01",
-			netip.MustParseAddr("192.168.1.9"):   "da:a1:19:00:00:02", // answers ARP only
-			netip.MustParseAddr("192.168.1.255"): "00:11:32:00:00:03", // broadcast address
-			netip.MustParseAddr("192.168.2.4"):   "00:11:32:00:00:04", // other network
+		arp: map[netip.Addr]neighbor{
+			netip.MustParseAddr("192.168.1.1"):   {"b8:27:eb:00:00:01", true},
+			netip.MustParseAddr("192.168.1.9"):   {"da:a1:19:00:00:02", true}, // answers ARP only
+			netip.MustParseAddr("192.168.1.255"): {"00:11:32:00:00:03", true}, // broadcast address
+			netip.MustParseAddr("192.168.2.4"):   {"00:11:32:00:00:04", true}, // other network
 		},
 		local: []localAddr{
 			{addr: netip.MustParseAddr("127.0.0.1")},
@@ -198,7 +198,7 @@ func TestScanCancelled(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			s := (&fakeNet{}).scanner()
-			tt.setup(s)
+				tt.setup(s)
 			ctx, cancel := context.WithCancel(t.Context())
 			defer cancel()
 			time.AfterFunc(200*time.Millisecond, cancel)
@@ -235,7 +235,7 @@ func TestScanFailsRatherThanMislead(t *testing.T) {
 		return nil, &net.OpError{Op: "dial", Err: syscall.EMFILE}
 	}
 	noARP := (&fakeNet{}).scanner()
-	noARP.neighbors = func(context.Context) (map[netip.Addr]string, error) { return nil, errors.New("denied") }
+	noARP.neighbors = func(context.Context) (map[netip.Addr]neighbor, error) { return nil, errors.New("denied") }
 	for name, s := range map[string]*Scanner{"descriptors": noFDs, "neighbors": noARP} {
 		var last model.Event
 		scan, err := s.Scan(t.Context(), model.ScanOptions{Target: "192.168.1.0/29"}, func(e model.Event) { last = e })
@@ -276,4 +276,51 @@ func TestRateLimit(t *testing.T) {
 			t.Errorf("21 connections at 10 per second took %v, want 2s", d)
 		}
 	})
+}
+
+// Found in the test lab: a device that had left stayed in the ARP cache, so
+// its departure was missed.
+func TestStaleNeighbors(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		gone, asleep := netip.MustParseAddr("192.168.1.9"), netip.MustParseAddr("192.168.1.10")
+		// Heard from at first, but its confirmation lapses while we wait.
+		lapses := netip.MustParseAddr("192.168.1.11")
+		start := time.Now()
+		s := (&fakeNet{}).scanner()
+		s.dial = func(context.Context, string, string) (net.Conn, error) { return nil, context.DeadlineExceeded }
+		s.neighbors = func(context.Context) (map[netip.Addr]neighbor, error) {
+			return map[netip.Addr]neighbor{
+				gone:   {"b8:27:eb:00:00:09", false},
+				asleep: {"b8:27:eb:00:00:10", time.Since(start) > 3*time.Second},
+				lapses: {"b8:27:eb:00:00:11", time.Since(start) < 2*time.Second},
+			}, nil
+		}
+		scan, err := s.Scan(t.Context(), model.ScanOptions{Target: "192.168.1.8/29", Ports: []int{22}}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(scan.Hosts) != 2 || scan.Hosts[0].IP != asleep.String() || scan.Hosts[1].IP != lapses.String() || scan.Hosts[1].MAC == "" {
+			t.Errorf("hosts %+v, want only the two devices that are present", scan.Hosts)
+		}
+	})
+}
+
+// Found on a real network: macOS blocked every connection, and the empty
+// result was graded A.
+func TestBlockedByThisComputer(t *testing.T) {
+	arp := map[netip.Addr]neighbor{
+		netip.MustParseAddr("192.168.1.9"):  {"b8:27:eb:00:00:09", true},
+		netip.MustParseAddr("192.168.1.10"): {"b8:27:eb:00:00:10", true},
+	}
+	opts := model.ScanOptions{Target: "192.168.1.8/29", Ports: []int{22}}
+	if _, err := (&fakeNet{arp: arp}).scanner().Scan(t.Context(), opts, nil); !errors.Is(err, errBlocked) {
+		t.Errorf("all unreachable: got %v", err)
+	}
+	one := &fakeNet{arp: arp, refuses: map[string]bool{"192.168.1.9": true}}
+	if _, err := one.scanner().Scan(t.Context(), opts, nil); err != nil {
+		t.Errorf("one device answered: got %v", err)
+	}
+	if _, err := (&fakeNet{}).scanner().Scan(t.Context(), opts, nil); err != nil {
+		t.Errorf("nobody home: got %v", err)
+	}
 }

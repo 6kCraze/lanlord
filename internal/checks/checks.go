@@ -49,12 +49,17 @@ const (
 //
 // The ceilings act on the score, so the letter and the number always agree.
 // A scan without hosts gets "-" and a score of 0: nothing was measured.
-func Evaluate(scan *model.Scan) model.Grade {
+func Evaluate(scan *model.Scan) model.Grade { return EvaluateWith(scan, nil) }
+
+// EvaluateWith is Evaluate with the user's policy applied before scoring. A nil
+// policy changes nothing.
+func EvaluateWith(scan *model.Scan, policy *Policy) model.Grade {
 	grade := model.Grade{
 		Letter:   "-",
 		Reasons:  []string{},
 		Counts:   make(map[model.Severity]int, len(severities)),
 		Findings: []model.Finding{},
+		Accepted: []model.Finding{},
 	}
 	for _, s := range severities {
 		grade.Counts[s] = 0
@@ -67,11 +72,18 @@ func Evaluate(scan *model.Scan) model.Grade {
 	for _, host := range scan.Hosts {
 		grade.Findings = append(grade.Findings, evaluateHost(host)...)
 	}
+	var notes []string
+	grade.Findings, grade.Accepted, notes = policy.apply(grade.Findings, scan.FinishedAt)
 	slices.SortStableFunc(grade.Findings, compareFindings)
+	slices.SortStableFunc(grade.Accepted, compareFindings)
 	for _, f := range grade.Findings {
 		grade.Counts[f.Severity]++
 	}
 	grade.Score, grade.Reasons = score(grade.Findings, grade.Counts)
+	if n := len(grade.Accepted); n > 0 {
+		grade.Reasons = append(grade.Reasons, fmt.Sprintf("%s accepted by your policy and not scored.", count(n, "finding")))
+	}
+	grade.Reasons = append(grade.Reasons, notes...)
 	grade.Letter = letter(grade.Score)
 	return grade
 }

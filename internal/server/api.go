@@ -13,7 +13,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/6kCraze/lanlord/internal/checks"
 	"github.com/6kCraze/lanlord/internal/model"
 	"github.com/6kCraze/lanlord/internal/report"
 	"github.com/6kCraze/lanlord/internal/scanner"
@@ -88,7 +87,7 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request) {
 	}
 	scan = withIdentities(scan, devices)
 	writeJSON(w, http.StatusOK, overviewResponse{
-		Scan: scan, Grade: gradeOf(scan), Devices: orEmpty(devices), Changes: orEmpty(changes),
+		Scan: scan, Grade: s.gradeOf(scan), Devices: orEmpty(devices), Changes: orEmpty(changes),
 	})
 }
 
@@ -100,7 +99,7 @@ func (s *Server) handleScans(w http.ResponseWriter, r *http.Request) {
 	}
 	list := make([]scanResponse, len(scans))
 	for i := range scans {
-		list[i] = scanResponse{Scan: &scans[i], Grade: gradeOf(&scans[i])}
+		list[i] = scanResponse{Scan: &scans[i], Grade: s.gradeOf(&scans[i])}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"scans": list})
 }
@@ -111,7 +110,7 @@ func (s *Server) handleScan(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, scanResponse{Scan: scan, Grade: gradeOf(scan)})
+	writeJSON(w, http.StatusOK, scanResponse{Scan: scan, Grade: s.gradeOf(scan)})
 }
 
 func (s *Server) handleStartScan(w http.ResponseWriter, r *http.Request) {
@@ -195,7 +194,7 @@ func (s *Server) writeDevice(w http.ResponseWriter, r *http.Request, id string) 
 		latest = &model.Scan{Target: device.Host.IP, Hosts: []model.Host{device.Host}}
 	}
 	findings := []model.Finding{}
-	for _, f := range gradeOf(latest).Findings {
+	for _, f := range s.gradeOf(latest).Findings {
 		if f.DeviceID == id {
 			findings = append(findings, f)
 		}
@@ -253,14 +252,22 @@ func (s *Server) handleChanges(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleReportJSON(w http.ResponseWriter, r *http.Request) {
-	s.writeReport(w, r, "json", "application/json; charset=utf-8", report.JSON)
+	s.writeReport(w, r, "report.json", "application/json; charset=utf-8", report.JSON)
 }
 
 func (s *Server) handleReportHTML(w http.ResponseWriter, r *http.Request) {
-	s.writeReport(w, r, "html", "text/html; charset=utf-8", report.HTML)
+	s.writeReport(w, r, "report.html", "text/html; charset=utf-8", report.HTML)
 }
 
-func (s *Server) writeReport(w http.ResponseWriter, r *http.Request, ext, contentType string,
+func (s *Server) handleDevicesCSV(w http.ResponseWriter, r *http.Request) {
+	s.writeReport(w, r, "devices.csv", "text/csv; charset=utf-8", report.DevicesCSV)
+}
+
+func (s *Server) handleFindingsCSV(w http.ResponseWriter, r *http.Request) {
+	s.writeReport(w, r, "findings.csv", "text/csv; charset=utf-8", report.FindingsCSV)
+}
+
+func (s *Server) writeReport(w http.ResponseWriter, r *http.Request, name, contentType string,
 	render func(io.Writer, report.Data) error) {
 	data, err := s.reportData(r)
 	if err != nil {
@@ -276,8 +283,8 @@ func (s *Server) writeReport(w http.ResponseWriter, r *http.Request, ext, conten
 	h := w.Header()
 	h.Set("Content-Type", contentType)
 	h.Set("Content-Security-Policy", reportCSP)
-	h.Set("Content-Disposition", fmt.Sprintf(`attachment; filename="lanlord-%s.%s"`,
-		data.Scan.StartedAt.Format("2006-01-02-150405"), ext))
+	h.Set("Content-Disposition", fmt.Sprintf(`attachment; filename="lanlord-%s-%s"`,
+		data.Scan.StartedAt.Format("2006-01-02-150405"), name))
 	if _, err := w.Write(buf.Bytes()); err != nil {
 		slog.Debug("send report", "err", err)
 	}
@@ -298,7 +305,7 @@ func (s *Server) reportData(r *http.Request) (report.Data, error) {
 	}
 	scan = withIdentities(scan, all)
 	data := report.Data{
-		Scan: scan, Grade: gradeOf(scan), GeneratedAt: time.Now(),
+		Scan: scan, Grade: s.gradeOf(scan), GeneratedAt: time.Now(),
 		Devices: []model.Device{}, Changes: []model.Change{},
 	}
 	for _, d := range all {
@@ -365,11 +372,11 @@ func withIdentities(scan *model.Scan, devices []model.Device) *model.Scan {
 	return &out
 }
 
-func gradeOf(scan *model.Scan) model.Grade {
+func (s *Server) gradeOf(scan *model.Scan) model.Grade {
 	if scan == nil {
 		scan = &model.Scan{}
 	}
-	return checks.Evaluate(scan)
+	return s.cfg.Evaluate(scan)
 }
 
 // orEmpty makes an empty list encode as [] instead of null.

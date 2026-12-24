@@ -1,0 +1,715 @@
+{
+  "ports_probed": 99,
+  "lanlord": [
+    {
+      "hosts_expected": 13,
+      "hosts_found": 13,
+      "phantom_hosts": [],
+      "ports_expected": 21,
+      "ports_found": 20,
+      "missed": [
+        [
+          "10.77.0.26",
+          9883
+        ]
+      ],
+      "false_ports": [],
+      "seconds": 12.95
+    },
+    {
+      "hosts_expected": 13,
+      "hosts_found": 13,
+      "phantom_hosts": [],
+      "ports_expected": 21,
+      "ports_found": 20,
+      "missed": [
+        [
+          "10.77.0.26",
+          9883
+        ]
+      ],
+      "false_ports": [],
+      "seconds": 13.02
+    },
+    {
+      "hosts_expected": 13,
+      "hosts_found": 13,
+      "phantom_hosts": [],
+      "ports_expected": 21,
+      "ports_found": 20,
+      "missed": [
+        [
+          "10.77.0.26",
+          9883
+        ]
+      ],
+      "false_ports": [],
+      "seconds": 29.43
+    }
+  ],
+  "nmap_connect": {
+    "hosts_expected": 13,
+    "hosts_found": 13,
+    "phantom_hosts": [],
+    "ports_expected": 21,
+    "ports_found": 20,
+    "missed": [
+      [
+        "10.77.0.26",
+        9883
+      ]
+    ],
+    "false_ports": [],
+    "seconds": 4.0
+  },
+  "nmap_sV": {
+    "seconds": 49.73,
+    "note": "oddities ports 23, 25 and 443 excluded"
+  },
+  "identification": [
+    {
+      "device": "gateway",
+      "port": 80,
+      "actual": "http",
+      "lanlord": "http",
+      "lanlord_guessed": false,
+      "lanlord_product": "nginx",
+      "lanlord_version": "1.28.3",
+      "nmap": "http",
+      "nmap_method": "probed",
+      "nmap_product": "nginx",
+      "nmap_version": "1.28.3"
+    },
+    {
+      "device": "nas",
+      "port": 21,
+      "actual": "ftp",
+      "lanlord": "ftp",
+      "lanlord_guessed": false,
+      "lanlord_product": "vsFTPd",
+      "lanlord_version": "3.0.5",
+      "nmap": "ftp",
+      "nmap_method": "probed",
+      "nmap_product": "vsftpd",
+      "nmap_version": "3.0.5"
+    },
+    {
+      "device": "nas",
+      "port": 22,
+      "actual": "ssh",
+      "lanlord": "ssh",
+      "lanlord_guessed": false,
+      "lanlord_product": "OpenSSH",
+      "lanlord_version": "10.0",
+      "nmap": "ssh",
+      "nmap_method": "probed",
+      "nmap_product": "OpenSSH",
+      "nmap_version": "10.0"
+    },
+    {
+      "device": "nas",
+      "port": 443,
+      "actual": "https",
+      "lanlord": "https",
+      "lanlord_guessed": false,
+      "lanlord_product": "nginx",
+      "lanlord_version": "1.28.3",
+      "nmap": "http",
+      "nmap_method": "probed",
+      "nmap_product": "nginx",
+      "nmap_version": "1.28.3"
+    },
+    {
+      "device": "legacy",
+      "port": 23,
+      "actual": "telnet",
+      "lanlord": "telnet",
+      "lanlord_guessed": false,
+      "lanlord_product": null,
+      "lanlord_version": null,
+      "nmap": "telnet",
+      "nmap_method": "probed",
+      "nmap_product": "BusyBox telnetd",
+      "nmap_version": "1.14.0 or later"
+    },
+    {
+      "device": "legacy",
+      "port": 2222,
+      "actual": "ssh",
+      "lanlord": "ssh",
+      "lanlord_guessed": false,
+      "lanlord_product": "OpenSSH",
+      "lanlord_version": "10.0",
+      "nmap": "ssh",
+      "nmap_method": "probed",
+      "nmap_product": "OpenSSH",
+      "nmap_version": "10.0"
+    },
+    {
+      "device": "redis",
+      "port": 6379,
+      "actual": "redis",
+      "lanlord": "redis",
+      "lanlord_guessed": true,
+      "lanlord_product": null,
+      "lanlord_version": null,
+      "nmap": "redis",
+      "nmap_method": "probed",
+      "nmap_product": "Redis key-value store",
+      "nmap_version": "7.4.12"
+    },
+    {
+      "device": "postgres",
+      "port": 5432,
+      "actual": "postgresql",
+      "lanlord": "postgresql",
+      "lanlord_guessed": true,
+      "lanlord_product": null,
+      "lanlord_version": null,
+      "nmap": "postgresql",
+      "nmap_method": "probed",
+      "nmap_product": "PostgreSQL DB",
+      "nmap_version": "9.6.0 or later"
+    },
+    {
+      "device": "mariadb",
+      "port": 3306,
+      "actual": "mysql",
+      "lanlord": "mysql",
+      "lanlord_guessed": false,
+      "lanlord_product": "MariaDB",
+      "lanlord_version": "11.8.10",
+      "nmap": "mysql",
+      "nmap_method": "probed",
+      "nmap_product": "MariaDB",
+      "nmap_version": "11.8.10"
+    },
+    {
+      "device": "mongo",
+      "port": 27017,
+      "actual": "mongodb",
+      "lanlord": "mongodb",
+      "lanlord_guessed": true,
+      "lanlord_product": null,
+      "lanlord_version": null,
+      "nmap": "mongodb",
+      "nmap_method": "probed",
+      "nmap_product": "MongoDB",
+      "nmap_version": "6.1 or later"
+    },
+    {
+      "device": "memcache",
+      "port": 11211,
+      "actual": "memcached",
+      "lanlord": "memcached",
+      "lanlord_guessed": true,
+      "lanlord_product": null,
+      "lanlord_version": null,
+      "nmap": "memcached",
+      "nmap_method": "probed",
+      "nmap_product": "Memcached",
+      "nmap_version": "1.6.47"
+    },
+    {
+      "device": "registry",
+      "port": 5000,
+      "actual": "http",
+      "lanlord": "http",
+      "lanlord_guessed": false,
+      "lanlord_product": null,
+      "lanlord_version": null,
+      "nmap": "http",
+      "nmap_method": "probed",
+      "nmap_product": "Docker Registry",
+      "nmap_version": null
+    },
+    {
+      "device": "mqtt",
+      "port": 1883,
+      "actual": "mqtt",
+      "lanlord": "mqtt",
+      "lanlord_guessed": true,
+      "lanlord_product": null,
+      "lanlord_version": null,
+      "nmap": "mosquitto version 2.1.4",
+      "nmap_method": "probed",
+      "nmap_product": null,
+      "nmap_version": null
+    },
+    {
+      "device": "mqtt",
+      "port": 9883,
+      "actual": "http",
+      "lanlord": null,
+      "lanlord_guessed": null,
+      "lanlord_product": null,
+      "lanlord_version": null,
+      "nmap": null,
+      "nmap_method": null,
+      "nmap_product": null,
+      "nmap_version": null
+    },
+    {
+      "device": "oddities",
+      "port": 21,
+      "actual": "ftp",
+      "lanlord": "ftp",
+      "lanlord_guessed": true,
+      "lanlord_product": null,
+      "lanlord_version": null,
+      "nmap": "ftp",
+      "nmap_method": "table",
+      "nmap_product": null,
+      "nmap_version": null
+    },
+    {
+      "device": "oddities",
+      "port": 23,
+      "actual": "none (misbehaving)",
+      "lanlord": "telnet",
+      "lanlord_guessed": true,
+      "lanlord_product": null,
+      "lanlord_version": null,
+      "nmap": null,
+      "nmap_method": null,
+      "nmap_product": null,
+      "nmap_version": null
+    },
+    {
+      "device": "oddities",
+      "port": 25,
+      "actual": "none (misbehaving)",
+      "lanlord": "smtp",
+      "lanlord_guessed": true,
+      "lanlord_product": null,
+      "lanlord_version": null,
+      "nmap": null,
+      "nmap_method": null,
+      "nmap_product": null,
+      "nmap_version": null
+    },
+    {
+      "device": "oddities",
+      "port": 80,
+      "actual": "ssh",
+      "lanlord": "ssh",
+      "lanlord_guessed": false,
+      "lanlord_product": "OpenSSH",
+      "lanlord_version": "9.6",
+      "nmap": "ssh",
+      "nmap_method": "probed",
+      "nmap_product": "OpenSSH",
+      "nmap_version": "9.6"
+    },
+    {
+      "device": "oddities",
+      "port": 443,
+      "actual": "none (misbehaving)",
+      "lanlord": "https",
+      "lanlord_guessed": true,
+      "lanlord_product": null,
+      "lanlord_version": null,
+      "nmap": null,
+      "nmap_method": null,
+      "nmap_product": null,
+      "nmap_version": null
+    },
+    {
+      "device": "oddities",
+      "port": 3306,
+      "actual": "none (misbehaving)",
+      "lanlord": "mysql",
+      "lanlord_guessed": true,
+      "lanlord_product": null,
+      "lanlord_version": null,
+      "nmap": "tcpwrapped",
+      "nmap_method": "probed",
+      "nmap_product": null,
+      "nmap_version": null
+    },
+    {
+      "device": "oddities",
+      "port": 8080,
+      "actual": "http",
+      "lanlord": "http",
+      "lanlord_guessed": true,
+      "lanlord_product": null,
+      "lanlord_version": null,
+      "nmap": "http-proxy",
+      "nmap_method": "probed",
+      "nmap_product": ".]0;owned.evil/6.6",
+      "nmap_version": null
+    }
+  ],
+  "grade": {
+    "letter": "F",
+    "score": 30,
+    "reasons": [
+      "Telnet remote login is reachable: 2 devices, minus 27 points (LL-001).",
+      "FTP file transfer is reachable: 2 devices, minus 9 points (LL-002).",
+      "MySQL or MariaDB database is reachable: 2 devices, minus 9 points (LL-006).",
+      "MongoDB database is reachable: 1 device, minus 7 points (LL-008).",
+      "Redis database is reachable: 1 device, minus 7 points (LL-009).",
+      "3 other rules took off another 11 points.",
+      "A high severity finding limits the grade to C or lower."
+    ],
+    "counts": {
+      "critical": 0,
+      "high": 1,
+      "info": 2,
+      "low": 4,
+      "medium": 6
+    },
+    "findings": [
+      {
+        "rule_id": "LL-001",
+        "title": "Telnet remote login is reachable",
+        "severity": "high",
+        "device_id": "mac:c6:4c:6f:81:ca:70",
+        "ip": "10.77.0.11",
+        "port": 23,
+        "evidence": "TCP port 23 is open and was identified as telnet.",
+        "why": "Telnet sends everything, including any password typed into it, without encryption. Anyone able to watch the traffic can read it.",
+        "fix": "Turn off Telnet in the device settings and use SSH instead. If the device offers only Telnet, block port 23 to it or replace it.",
+        "references": [
+          {
+            "framework": "CIS Controls v8",
+            "id": "4.6",
+            "title": "Securely Manage Enterprise Assets and Software",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "CIS Controls v8",
+            "id": "12.6",
+            "title": "Use of Secure Network Management and Communication Protocols",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "MITRE ATT&CK",
+            "id": "T1040",
+            "title": "Network Sniffing",
+            "url": "https://attack.mitre.org/techniques/T1040/"
+          }
+        ]
+      },
+      {
+        "rule_id": "LL-001",
+        "title": "Telnet remote login is reachable (unconfirmed, based on port number)",
+        "severity": "medium",
+        "device_id": "mac:0a:34:a1:ed:53:8e",
+        "ip": "10.77.0.40",
+        "port": 23,
+        "evidence": "TCP port 23 is open; telnet is assumed from the port number, with the response \"xxxxxxxxxx\".",
+        "why": "Telnet sends everything, including any password typed into it, without encryption. Anyone able to watch the traffic can read it.",
+        "fix": "Turn off Telnet in the device settings and use SSH instead. If the device offers only Telnet, block port 23 to it or replace it.",
+        "references": [
+          {
+            "framework": "CIS Controls v8",
+            "id": "4.6",
+            "title": "Securely Manage Enterprise Assets and Software",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "CIS Controls v8",
+            "id": "12.6",
+            "title": "Use of Secure Network Management and Communication Protocols",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "MITRE ATT&CK",
+            "id": "T1040",
+            "title": "Network Sniffing",
+            "url": "https://attack.mitre.org/techniques/T1040/"
+          }
+        ]
+      },
+      {
+        "rule_id": "LL-002",
+        "title": "FTP file transfer is reachable",
+        "severity": "medium",
+        "device_id": "mac:f2:27:dd:38:ce:5a",
+        "ip": "10.77.0.10",
+        "port": 21,
+        "evidence": "TCP port 21 is open and was identified as ftp, with the response \"220 (vsFTPd 3.0.5)\".",
+        "why": "Plain FTP sends logins and files without encryption. Some servers can upgrade to TLS after connecting, which this scan does not test.",
+        "fix": "Switch to SFTP, or require TLS in the FTP server settings. Turn FTP off if nobody uses it.",
+        "references": [
+          {
+            "framework": "CIS Controls v8",
+            "id": "3.10",
+            "title": "Encrypt Sensitive Data in Transit",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "CIS Controls v8",
+            "id": "4.8",
+            "title": "Uninstall or Disable Unnecessary Services on Enterprise Assets and Software",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "MITRE ATT&CK",
+            "id": "T1040",
+            "title": "Network Sniffing",
+            "url": "https://attack.mitre.org/techniques/T1040/"
+          }
+        ]
+      },
+      {
+        "rule_id": "LL-006",
+        "title": "MySQL or MariaDB database is reachable",
+        "severity": "medium",
+        "device_id": "mac:ce:72:23:8e:a4:ef",
+        "ip": "10.77.0.22",
+        "port": 3306,
+        "evidence": "TCP port 3306 is open and was identified as mysql, with the response \"11.8.10-MariaDB-ubu2404\".",
+        "why": "A database normally needs to be reached only by the application that uses it. Leaving it open to the network allows password guessing from any device.",
+        "fix": "Set bind-address to 127.0.0.1 in the server configuration, or allow only the application's address through the firewall.",
+        "references": [
+          {
+            "framework": "CIS Controls v8",
+            "id": "4.8",
+            "title": "Uninstall or Disable Unnecessary Services on Enterprise Assets and Software",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "MITRE ATT&CK",
+            "id": "T1213.006",
+            "title": "Data from Information Repositories: Databases",
+            "url": "https://attack.mitre.org/techniques/T1213/006/"
+          }
+        ]
+      },
+      {
+        "rule_id": "LL-008",
+        "title": "MongoDB database is reachable (unconfirmed, based on port number)",
+        "severity": "medium",
+        "device_id": "mac:46:45:69:02:9e:4c",
+        "ip": "10.77.0.23",
+        "port": 27017,
+        "evidence": "TCP port 27017 is open; mongodb is assumed from the port number.",
+        "why": "MongoDB does not require a login until access control is switched on. This scan did not test whether a login is required here, so it needs checking.",
+        "fix": "Set net.bindIp to 127.0.0.1, or limit access with a firewall, and set security.authorization to enabled.",
+        "references": [
+          {
+            "framework": "CIS Controls v8",
+            "id": "4.8",
+            "title": "Uninstall or Disable Unnecessary Services on Enterprise Assets and Software",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "MITRE ATT&CK",
+            "id": "T1213.006",
+            "title": "Data from Information Repositories: Databases",
+            "url": "https://attack.mitre.org/techniques/T1213/006/"
+          }
+        ]
+      },
+      {
+        "rule_id": "LL-009",
+        "title": "Redis database is reachable (unconfirmed, based on port number)",
+        "severity": "medium",
+        "device_id": "mac:e6:7b:e3:73:9a:ce",
+        "ip": "10.77.0.20",
+        "port": 6379,
+        "evidence": "TCP port 6379 is open; redis is assumed from the port number.",
+        "why": "Redis is designed for trusted networks and has no password until one is configured. This scan did not test whether a password is required here, so it needs checking.",
+        "fix": "Bind Redis to 127.0.0.1, keep protected-mode on, and set up a password or ACL users.",
+        "references": [
+          {
+            "framework": "CIS Controls v8",
+            "id": "4.8",
+            "title": "Uninstall or Disable Unnecessary Services on Enterprise Assets and Software",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "MITRE ATT&CK",
+            "id": "T1213.006",
+            "title": "Data from Information Repositories: Databases",
+            "url": "https://attack.mitre.org/techniques/T1213/006/"
+          }
+        ]
+      },
+      {
+        "rule_id": "LL-012",
+        "title": "Router web page is served without encryption",
+        "severity": "medium",
+        "device_id": "mac:d2:7f:50:ab:3c:ec",
+        "ip": "10.77.0.2",
+        "port": 80,
+        "evidence": "TCP port 80 is open and was identified as http, with the response \"HTTP/1.1 200 OK | Server: nginx/1.28.3 | Title: Router login\".",
+        "why": "If this page is used to sign in to the router, the password crosses the network unencrypted. The scan did not check whether the page redirects to HTTPS.",
+        "fix": "Enable HTTPS-only management in the router settings, use a unique administrator password and turn off management from the internet.",
+        "references": [
+          {
+            "framework": "CIS Controls v8",
+            "id": "4.6",
+            "title": "Securely Manage Enterprise Assets and Software",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "CIS Controls v8",
+            "id": "12.6",
+            "title": "Use of Secure Network Management and Communication Protocols",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "MITRE ATT&CK",
+            "id": "T1040",
+            "title": "Network Sniffing",
+            "url": "https://attack.mitre.org/techniques/T1040/"
+          },
+          {
+            "framework": "MITRE ATT&CK",
+            "id": "T1557",
+            "title": "Adversary-in-the-Middle",
+            "url": "https://attack.mitre.org/techniques/T1557/"
+          }
+        ]
+      },
+      {
+        "rule_id": "LL-002",
+        "title": "FTP file transfer is reachable (unconfirmed, based on port number)",
+        "severity": "low",
+        "device_id": "mac:0a:34:a1:ed:53:8e",
+        "ip": "10.77.0.40",
+        "port": 21,
+        "evidence": "TCP port 21 is open; ftp is assumed from the port number, with the response \"220 pwned <script>alert(1)</script> gnp.exe\".",
+        "why": "Plain FTP sends logins and files without encryption. Some servers can upgrade to TLS after connecting, which this scan does not test.",
+        "fix": "Switch to SFTP, or require TLS in the FTP server settings. Turn FTP off if nobody uses it.",
+        "references": [
+          {
+            "framework": "CIS Controls v8",
+            "id": "3.10",
+            "title": "Encrypt Sensitive Data in Transit",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "CIS Controls v8",
+            "id": "4.8",
+            "title": "Uninstall or Disable Unnecessary Services on Enterprise Assets and Software",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "MITRE ATT&CK",
+            "id": "T1040",
+            "title": "Network Sniffing",
+            "url": "https://attack.mitre.org/techniques/T1040/"
+          }
+        ]
+      },
+      {
+        "rule_id": "LL-006",
+        "title": "MySQL or MariaDB database is reachable (unconfirmed, based on port number)",
+        "severity": "low",
+        "device_id": "mac:0a:34:a1:ed:53:8e",
+        "ip": "10.77.0.40",
+        "port": 3306,
+        "evidence": "TCP port 3306 is open; mysql is assumed from the port number.",
+        "why": "A database normally needs to be reached only by the application that uses it. Leaving it open to the network allows password guessing from any device.",
+        "fix": "Set bind-address to 127.0.0.1 in the server configuration, or allow only the application's address through the firewall.",
+        "references": [
+          {
+            "framework": "CIS Controls v8",
+            "id": "4.8",
+            "title": "Uninstall or Disable Unnecessary Services on Enterprise Assets and Software",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "MITRE ATT&CK",
+            "id": "T1213.006",
+            "title": "Data from Information Repositories: Databases",
+            "url": "https://attack.mitre.org/techniques/T1213/006/"
+          }
+        ]
+      },
+      {
+        "rule_id": "LL-007",
+        "title": "PostgreSQL database is reachable (unconfirmed, based on port number)",
+        "severity": "low",
+        "device_id": "mac:52:9e:ec:b1:ed:c4",
+        "ip": "10.77.0.21",
+        "port": 5432,
+        "evidence": "TCP port 5432 is open; postgresql is assumed from the port number.",
+        "why": "A database normally needs to be reached only by the application that uses it. Leaving it open to the network allows password guessing from any device.",
+        "fix": "Set listen_addresses to 'localhost' in postgresql.conf, and restrict pg_hba.conf to the addresses that need access.",
+        "references": [
+          {
+            "framework": "CIS Controls v8",
+            "id": "4.8",
+            "title": "Uninstall or Disable Unnecessary Services on Enterprise Assets and Software",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "MITRE ATT&CK",
+            "id": "T1213.006",
+            "title": "Data from Information Repositories: Databases",
+            "url": "https://attack.mitre.org/techniques/T1213/006/"
+          }
+        ]
+      },
+      {
+        "rule_id": "LL-016",
+        "title": "MQTT smart-home messaging is not encrypted (unconfirmed, based on port number)",
+        "severity": "low",
+        "device_id": "mac:92:b3:e4:d2:f8:67",
+        "ip": "10.77.0.26",
+        "port": 1883,
+        "evidence": "TCP port 1883 is open; mqtt is assumed from the port number.",
+        "why": "MQTT carries smart-home readings and commands. Without TLS, other devices able to watch the traffic can read them along with any login.",
+        "fix": "Enable TLS on the broker (normally port 8883), require a username and password, and close port 1883.",
+        "references": [
+          {
+            "framework": "CIS Controls v8",
+            "id": "3.10",
+            "title": "Encrypt Sensitive Data in Transit",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "MITRE ATT&CK",
+            "id": "T1040",
+            "title": "Network Sniffing",
+            "url": "https://attack.mitre.org/techniques/T1040/"
+          }
+        ]
+      },
+      {
+        "rule_id": "LL-013",
+        "title": "SSH is running on a non-standard port",
+        "severity": "info",
+        "device_id": "mac:c6:4c:6f:81:ca:70",
+        "ip": "10.77.0.11",
+        "port": 2222,
+        "evidence": "TCP port 2222 is open and was identified as ssh, with the response \"SSH-2.0-OpenSSH_10.0\".",
+        "why": "This is often deliberate and is not a weakness. It is listed because an SSH server nobody remembers setting up deserves a look.",
+        "fix": "Confirm you set this up. If so, prefer key-based login and disable password login; if not, find out which program opened it.",
+        "references": [
+          {
+            "framework": "MITRE ATT&CK",
+            "id": "T1021.004",
+            "title": "Remote Services: SSH",
+            "url": "https://attack.mitre.org/techniques/T1021/004/"
+          }
+        ]
+      },
+      {
+        "rule_id": "LL-013",
+        "title": "SSH is running on a non-standard port",
+        "severity": "info",
+        "device_id": "mac:0a:34:a1:ed:53:8e",
+        "ip": "10.77.0.40",
+        "port": 80,
+        "evidence": "TCP port 80 is open and was identified as ssh, with the response \"SSH-2.0-OpenSSH_9.6\".",
+        "why": "This is often deliberate and is not a weakness. It is listed because an SSH server nobody remembers setting up deserves a look.",
+        "fix": "Confirm you set this up. If so, prefer key-based login and disable password login; if not, find out which program opened it.",
+        "references": [
+          {
+            "framework": "MITRE ATT&CK",
+            "id": "T1021.004",
+            "title": "Remote Services: SSH",
+            "url": "https://attack.mitre.org/techniques/T1021/004/"
+          }
+        ]
+      }
+    ]
+  }
+}

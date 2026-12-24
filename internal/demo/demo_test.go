@@ -186,3 +186,23 @@ func TestSeedTellsAStory(t *testing.T) {
 		t.Errorf("%d changes, want %d: %v", len(changes), len(want), got)
 	}
 }
+
+func TestSeedTrustsEveryoneButTheStranger(t *testing.T) {
+	st, err := store.Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	if err := Seed(t.Context(), st); err != nil {
+		t.Fatal(err)
+	}
+	devices, err := st.ListDevices(t.Context())
+	if err != nil || len(devices) == 0 {
+		t.Fatalf("%d devices, %v", len(devices), err)
+	}
+	for _, d := range devices {
+		if want := d.Host.MAC != macOf(stranger); d.Trusted != want {
+			t.Errorf("%s: trusted=%v, want %v", d.Host.IP, d.Trusted, want)
+		}
+	}
+}

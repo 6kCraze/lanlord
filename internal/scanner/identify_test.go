@@ -219,7 +219,7 @@ func TestIdentifySilent(t *testing.T) {
 // Printers put anything they receive on paper, and listen-only protocols must
 // not be sent requests either.
 func TestIdentifySendsNothing(t *testing.T) {
-	for _, port := range []uint16{9100, 515, 502, 6379} {
+	for _, port := range []uint16{9100, 515, 502, 5900} {
 		received := make(chan int64, 1)
 		addr := serve(t, func(c net.Conn) {
 			n, _ := io.Copy(io.Discard, c)
@@ -322,5 +322,18 @@ func TestParseServerHeader(t *testing.T) {
 		if p, v := parseServerHeader(tt.in); p != tt.product || v != tt.version {
 			t.Errorf("%q: got %q %q", tt.in, p, v)
 		}
+	}
+}
+
+// Found in the test lab: a control character in one header made the whole
+// reply unparseable, and a confirmed web server was reported as a guess.
+func TestIdentifyMalformedHTTP(t *testing.T) {
+	address := serve(t, func(c net.Conn) {
+		c.Read(make([]byte, 1024))
+		io.WriteString(c, "HTTP/1.1 200 OK\r\nServer: \x1b]0;owned\x07evil/6.6\r\n\r\n<title>x</title>")
+	})
+	got := identifyAs(t, address, 8080)
+	if got.Name != "http" || got.Guessed || got.Product != "" || got.Banner != "HTTP/1.1 200 OK" {
+		t.Errorf("got %+v", got)
 	}
 }

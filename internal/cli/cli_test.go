@@ -113,6 +113,12 @@ func newHarness() *harness {
 		demoOpen:    func(context.Context) (inventory, error) { return open() },
 		openBrowser: func(string) error { return nil },
 	}}
+	h.app.loadPolicy = func(string) (func(*model.Scan) model.Grade, error) { return h.app.evaluate, nil }
+	h.app.notify = func(context.Context, alert) error { return nil }
+	h.app.writeCSV = func(devices, findings io.Writer, _ results) error {
+		_, err := io.WriteString(devices, "devices")
+		return errors.Join(err, func() error { _, err := io.WriteString(findings, "findings"); return err }())
+	}
 	return h
 }
 

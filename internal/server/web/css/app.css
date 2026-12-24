@@ -381,3 +381,5 @@ td .status-tag + .meta { margin-left: 21px; }
   .mark, .status-icon > * { stroke: CanvasText; }
   .node text { fill: CanvasText; stroke: Canvas; }
 }
+
+.section-title { margin: 32px 0 12px; font-size: 1.05rem; }

@@ -43,8 +43,11 @@ type deps struct {
 	target       func(target string, allowPublic bool) (string, error) // validates and normalizes
 	parsePorts   func(string) ([]int, error)
 	evaluate     func(*model.Scan) model.Grade
+	loadPolicy   func(path string) (func(*model.Scan) model.Grade, error)
+	notify       func(context.Context, alert) error
 	writeJSON    func(io.Writer, results) error
 	writeHTML    func(io.Writer, results) error
+	writeCSV     func(devices, findings io.Writer, r results) error
 	serve        func(ctx context.Context, cfg serveConfig) error
 	demoServe    func(ctx context.Context, cfg serveConfig) error
 	demoScanner  func() model.Scanner
@@ -112,6 +115,8 @@ func (a *app) dispatch(ctx context.Context, command string, args []string) error
 		return a.devices(ctx, args)
 	case "history":
 		return a.history(ctx, args)
+	case "rules":
+		return a.rules(ctx, args)
 	case "version", "--version", "-version":
 		if _, err := a.parse(a.flags("version"), args, 0); err != nil {
 			return err
@@ -177,6 +182,7 @@ func (a *app) help() error {
 		{"demo", "Dashboard with a fictional network; --cli for the terminal"},
 		{"devices", "List every device seen so far"},
 		{"history", "List past scans"},
+		{"rules", "List the security checks and their IDs"},
 		{"version", "Print the version"},
 	} {
 		t.add(cell{c[0], accent}, cell{c[1], ""})
@@ -185,6 +191,8 @@ func (a *app) help() error {
 		"\n  Run \"lanlord <command> --help\" for its flags.\n  "+permission+"\n")
 	return err
 }
+
+const policyUsage = "policy `file` of accepted risks (default: policy.json in the data folder)"
 
 const permission = "Only scan networks you own or have permission to test."
 
@@ -215,6 +223,7 @@ type scanFlags struct {
 	timeout     time.Duration
 	allowPublic bool
 	db          string
+	policy      string
 }
 
 func (f *scanFlags) register(fs *flag.FlagSet) {
@@ -223,6 +232,7 @@ func (f *scanFlags) register(fs *flag.FlagSet) {
 	fs.DurationVar(&f.timeout, "timeout", 0, "wait per connection, such as 800ms (`time`)")
 	fs.BoolVar(&f.allowPublic, "allow-public", false, "permit targets outside private ranges")
 	fs.StringVar(&f.db, "db", "", "database `file` to use")
+	fs.StringVar(&f.policy, "policy", "", policyUsage)
 }
 
 // options validates everything before any packet is sent.
@@ -258,5 +268,8 @@ func (a *app) options(fs *flag.FlagSet, f scanFlags, positional []string) (model
 		return opts, usageError{err.Error()}
 	}
 	opts.Target = target
+	if a.evaluate, err = a.loadPolicy(f.policy); err != nil {
+		return opts, err
+	}
 	return opts, nil
 }

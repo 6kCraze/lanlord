@@ -89,6 +89,7 @@ export function findingItem(finding, name, open = false) {
           h("dt", {}, "Evidence"), h("dd", {}, h("code", { class: "evidence" }, finding.evidence)),
           h("dt", {}, "Why it matters"), h("dd", {}, finding.why),
           h("dt", {}, "How to fix it"), h("dd", {}, finding.fix),
+          finding.note && [h("dt", {}, "Policy"), h("dd", {}, finding.note)],
           finding.references?.length > 0 && [
             h("dt", {}, "References"),
             h("dd", {}, h("ul", { class: "references" }, finding.references.map(reference))),
@@ -119,7 +120,14 @@ export function changeItem(change, { link = true, exact = false } = {}) {
     time(change.at, exact ? clock(change.at) : undefined));
 }
 
+const DOWNLOADS = [
+  ["report.html", "HTML", "HTML report"],
+  ["report.json", "JSON", "JSON report"],
+  ["devices.csv", "Devices CSV", "device list as CSV"],
+  ["findings.csv", "Findings CSV", "findings as CSV"],
+];
+
 export const reportLinks = (id, url) =>
-  h("span", { class: "report-links" }, ["html", "json"].map((format) =>
-    h("a", { class: "button button-small", href: url(id, format), download: "",
-      "aria-label": `Download ${format.toUpperCase()} report` }, icon("download"), format.toUpperCase())));
+  h("span", { class: "report-links" }, DOWNLOADS.map(([file, label, title]) =>
+    h("a", { class: "button button-small", href: url(id, file), download: "",
+      "aria-label": `Download ${title}` }, icon("download"), label)));

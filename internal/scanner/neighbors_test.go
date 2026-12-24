@@ -10,32 +10,19 @@ import (
 )
 
 func TestParseDarwinARP(t *testing.T) {
-	got := parseDarwinARP([]byte(`? (192.168.1.1) at 0:1a:2b:3:4:5 on en0 ifscope [ethernet]
-? (192.168.1.9) at (incomplete) on en0 ifscope [ethernet]
-printer.lan (192.168.1.20) at 3C:D9:2B:a:b:c on en0 [ethernet]
-? (192.168.1.255) at ff:ff:ff:ff:ff:ff on en0 ifscope [ethernet]
-? (224.0.0.251) at 1:0:5e:0:0:fb on en0 ifscope permanent [ethernet]
+	got := parseDarwinARP([]byte(`Neighbor                Linklayer Address Expire(O) Expire(I)          Netif Refs Prbs
+192.168.1.1             0:1a:2b:3:4:5     1m52s     1m52s          en0    1
+192.168.1.9             (incomplete)      expired   expired        en0    1
+192.168.1.20            3C:D9:2B:a:b:c    1m10s     expired        en0    1
+192.168.1.21            3c:d9:2b:a:b:d    (none)    (none)         en0
+192.168.1.255           ff:ff:ff:ff:ff:ff (none)    (none)         en0
+224.0.0.251             1:0:5e:0:0:fb     (none)    (none)         en0
 garbage
 `))
-	want := map[netip.Addr]string{
-		netip.MustParseAddr("192.168.1.1"):  "00:1a:2b:03:04:05",
-		netip.MustParseAddr("192.168.1.20"): "3c:d9:2b:0a:0b:0c",
-	}
-	if !maps.Equal(got, want) {
-		t.Errorf("got %v, want %v", got, want)
-	}
-}
-
-func TestParseLinuxARP(t *testing.T) {
-	got := parseLinuxARP([]byte(`IP address       HW type     Flags       HW address            Mask     Device
-192.168.1.1      0x1         0x2         b8:27:eb:01:02:03     *        eth0
-192.168.1.2      0x1         0x0         00:00:00:00:00:00     *        eth0
-192.168.1.3      0x1         0x6         AA:bb:cc:dd:ee:ff     *        eth0
-192.168.1.255    0x1         0x2         ff:ff:ff:ff:ff:ff     *        eth0
-`))
-	want := map[netip.Addr]string{
-		netip.MustParseAddr("192.168.1.1"): "b8:27:eb:01:02:03",
-		netip.MustParseAddr("192.168.1.3"): "aa:bb:cc:dd:ee:ff",
+	want := map[netip.Addr]neighbor{
+		netip.MustParseAddr("192.168.1.1"):  {"00:1a:2b:03:04:05", true},
+		netip.MustParseAddr("192.168.1.20"): {"3c:d9:2b:0a:0b:0c", false},
+		netip.MustParseAddr("192.168.1.21"): {"3c:d9:2b:0a:0b:0d", false},
 	}
 	if !maps.Equal(got, want) {
 		t.Errorf("got %v, want %v", got, want)

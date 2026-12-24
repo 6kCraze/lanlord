@@ -18,6 +18,7 @@ type serveConfig struct {
 	addr   string
 	db     string // unused by the demo
 	target string // default target offered by the dashboard
+	policy string
 }
 
 type serveFlags struct {
@@ -36,6 +37,7 @@ func (a *app) serveCommand(ctx context.Context, args []string) error {
 	var f serveFlags
 	f.register(fs)
 	db := fs.String("db", "", "database `file` to use")
+	policy := fs.String("policy", "", policyUsage)
 	if _, err := a.parse(fs, args, 0); err != nil {
 		return err
 	}
@@ -48,7 +50,7 @@ func (a *app) serveCommand(ctx context.Context, args []string) error {
 	if err != nil {
 		fmt.Fprintln(a.stderr, "No local network found; enter a target in the dashboard to scan.")
 	}
-	return a.listen(ctx, f, serveConfig{db: path, target: target}, a.serve)
+	return a.listen(ctx, f, serveConfig{db: path, target: target, policy: *policy}, a.serve)
 }
 
 func (a *app) demo(ctx context.Context, args []string) error {

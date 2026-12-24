@@ -16,29 +16,14 @@ import (
 	"time"
 )
 
-// systemNeighbors reads the kernel's ARP cache as IP to MAC. Reading it needs
-// no privileges, unlike sending ARP requests ourselves.
-//
-// Limitation: the cache remembers. A device that left up to about 20 minutes
-// ago can still be listed, so a host known only from this table (no TCP
-// answer) may be reported slightly after it has gone.
-func systemNeighbors(ctx context.Context) (map[netip.Addr]string, error) {
-	switch runtime.GOOS {
-	case "darwin":
-		// Absolute path so a modified PATH cannot substitute another program.
-		out, err := runCommand(ctx, "/usr/sbin/arp", "-an")
-		if err != nil {
-			return nil, err
-		}
-		return parseDarwinARP(out), nil
-	case "linux":
-		data, err := os.ReadFile("/proc/net/arp")
-		if err != nil {
-			return nil, err
-		}
-		return parseLinuxARP(data), nil
-	}
-	return nil, fmt.Errorf("reading the ARP table is not supported on %s", runtime.GOOS)
+// neighbor is one entry of the kernel's ARP cache. Reading the cache needs no
+// privileges, unlike sending ARP requests ourselves.
+type neighbor struct {
+	mac string
+	// recent means the kernel heard from the device moments ago. The cache
+	// keeps other entries for many minutes after a device has gone, so they
+	// are only a hint that it may be here.
+	recent bool
 }
 
 // systemGateway returns the default IPv4 gateway, or false if there is none
@@ -71,38 +56,24 @@ func runCommand(ctx context.Context, path string, args ...string) ([]byte, error
 	return out, nil
 }
 
-// "? (192.168.1.1) at 0:1a:2b:3:4:5 on en0 ifscope [ethernet]"
-var darwinARPLine = regexp.MustCompile(`\(([0-9.]+)\) at ([0-9a-fA-F:]+) on `)
-
-func parseDarwinARP(out []byte) map[netip.Addr]string {
-	table := make(map[netip.Addr]string)
-	for _, m := range darwinARPLine.FindAllSubmatch(out, -1) {
-		addNeighbor(table, string(m[1]), string(m[2]))
-	}
-	return table
-}
-
-func parseLinuxARP(data []byte) map[netip.Addr]string {
-	table := make(map[netip.Addr]string)
-	sc := bufio.NewScanner(bytes.NewReader(data))
-	for sc.Scan() {
-		// IP address, HW type, Flags, HW address, Mask, Device
-		f := strings.Fields(sc.Text())
-		if len(f) < 6 {
+// parseDarwinARP reads "arp -anl". Its columns are neighbor, MAC, outbound
+// expiry, inbound expiry, interface; inbound expiry runs out about two minutes
+// after the device was last heard from.
+func parseDarwinARP(out []byte) map[netip.Addr]neighbor {
+	table := make(map[netip.Addr]neighbor)
+	for line := range strings.Lines(string(out)) {
+		f := strings.Fields(line)
+		if len(f) < 5 {
 			continue
 		}
-		flags, err := strconv.ParseUint(f[2], 0, 32)
-		const complete = 0x2 // ATF_COM
-		if err != nil || flags&complete == 0 {
-			continue
-		}
-		addNeighbor(table, f[0], f[3])
+		recent := f[3] != "" && f[3][0] >= '0' && f[3][0] <= '9' // "1m52s", not "expired" or "(none)"
+		addNeighbor(table, f[0], f[1], recent)
 	}
 	return table
 }
 
 // addNeighbor stores an entry if it describes one real device.
-func addNeighbor(table map[netip.Addr]string, ip, rawMAC string) {
+func addNeighbor(table map[netip.Addr]neighbor, ip, rawMAC string, recent bool) {
 	addr, err := netip.ParseAddr(ip)
 	if err != nil || !addr.Is4() || addr.IsMulticast() {
 		return
@@ -112,7 +83,7 @@ func addNeighbor(table map[netip.Addr]string, ip, rawMAC string) {
 		return
 	}
 	if _, exists := table[addr]; !exists {
-		table[addr] = mac
+		table[addr] = neighbor{mac, recent}
 	}
 }
 

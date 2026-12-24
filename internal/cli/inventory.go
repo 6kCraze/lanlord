@@ -61,6 +61,7 @@ func (a *app) devices(ctx context.Context, args []string) error {
 func (a *app) history(ctx context.Context, args []string) error {
 	fs := a.flags("history")
 	asJSON := fs.Bool("json", false, "print JSON")
+	policy := fs.String("policy", "", policyUsage)
 	limit := fs.Int("limit", 20, "show at most `n` scans")
 	path := fs.String("db", "", "database `file` to use")
 	if _, err := a.parse(fs, args, 0); err != nil {
@@ -68,6 +69,10 @@ func (a *app) history(ctx context.Context, args []string) error {
 	}
 	if *limit < 1 {
 		return usagef("--limit must be at least 1")
+	}
+	evaluate, err := a.loadPolicy(*policy)
+	if err != nil {
+		return err
 	}
 	db, err := a.openExisting(*path)
 	if err != nil {
@@ -90,7 +95,7 @@ func (a *app) history(ctx context.Context, args []string) error {
 	t := table{head: []string{"STARTED", "TARGET", "DEVICES", "GRADE", "TOOK", "ID"}}
 	for i := range scans {
 		scan := &scans[i]
-		g := a.evaluate(scan)
+		g := evaluate(scan)
 		t.add(cell{stamp(scan.StartedAt), ""}, cell{clean(scan.Target), accent},
 			cell{strconv.Itoa(len(scan.Hosts)), ""}, cell{fmt.Sprintf("%s %d", g.Letter, g.Score), gradeStyle(g.Letter)},
 			cell{elapsed(scan), ""}, cell{clean(scan.ID), dim})

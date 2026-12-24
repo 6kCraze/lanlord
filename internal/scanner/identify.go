@@ -23,8 +23,9 @@ const (
 	maxHTTPRead = 64 << 10
 )
 
-// prober works out what is listening on an open port. It never logs in and
-// sends nothing beyond a GET / request or a TLS handshake.
+// prober works out what is listening on an open port. It never sends
+// credentials, and nothing beyond GET /, a TLS handshake, or one of the fixed
+// requests in questions.
 type prober struct {
 	dial      func(context.Context, netip.AddrPort) (net.Conn, error)
 	ioTimeout time.Duration // limit for each read or handshake step
@@ -61,6 +62,8 @@ func (p *prober) identify(ctx context.Context, ap netip.AddrPort, conn net.Conn)
 	case probeListen:
 		svc, _ := p.listen(ctx, conn, base)
 		return svc
+	case probeAsk:
+		return p.ask(ctx, conn, base)
 	case probeTLS:
 		svc, _ := p.tls(ctx, conn, base, false)
 		return svc
@@ -139,22 +142,20 @@ func (p *prober) http(ctx context.Context, conn net.Conn, svc model.Service) (_ 
 		}
 		return applyGreeting(svc, raw), 0, false
 	}
+	statusLine, _ := r.Peek(min(r.Buffered(), maxGreeting))
+	statusLine, _, _ = bytes.Cut(statusLine, []byte("\n"))
 	resp, err := http.ReadResponse(r, nil)
 	if err != nil {
-		return svc, 0, false
+		// A malformed reply still shows that the port speaks HTTP. Its headers
+		// cannot be trusted, so keep only the status line.
+		svc = confirmHTTP(svc)
+		svc.Banner = sanitize(string(statusLine), 60)
+		return svc, 0, true
 	}
 	defer resp.Body.Close()
 	body, _ := io.ReadAll(resp.Body) // a truncated page may still have a title
 
-	// A more specific table name such as "docker" stays, and stays a guess:
-	// the reply proves HTTP, not which application is behind it.
-	switch svc.Name {
-	case "unknown", "http", "https":
-		svc.Name, svc.Guessed = "http", false
-		if svc.TLS {
-			svc.Name = "https"
-		}
-	}
+	svc = confirmHTTP(svc)
 	server := sanitize(resp.Header.Get("Server"), 100)
 	svc.Product, svc.Version = parseServerHeader(server)
 	parts := []string{sanitize(resp.Proto+" "+resp.Status, 60)}
@@ -169,6 +170,20 @@ func (p *prober) http(ctx context.Context, conn net.Conn, svc model.Service) (_ 
 	}
 	svc.Banner = sanitize(strings.Join(parts, " | "), maxBanner)
 	return svc, resp.StatusCode, true
+}
+
+// confirmHTTP names a service that answered in HTTP. A more specific table name
+// such as "docker" stays, and stays a guess: the reply proves HTTP, not which
+// application is behind it.
+func confirmHTTP(svc model.Service) model.Service {
+	switch svc.Name {
+	case "unknown", "http", "https":
+		svc.Name, svc.Guessed = "http", false
+		if svc.TLS {
+			svc.Name = "https"
+		}
+	}
+	return svc
 }
 
 // tls tries a handshake and records the certificate name, then continues with

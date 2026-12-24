@@ -289,6 +289,13 @@ func TestReports(t *testing.T) {
 	}
 	_, ts := newTestServer(t, nil, db)
 
+	for _, name := range []string{"devices.csv", "findings.csv"} {
+		resp, body := call(t, ts, "GET", "/api/scans/two/"+name, "")
+		if resp.StatusCode != http.StatusOK || !strings.HasPrefix(resp.Header.Get("Content-Type"), "text/csv") ||
+			!strings.Contains(resp.Header.Get("Content-Disposition"), name) || !strings.Contains(string(body), "ip") {
+			t.Errorf("%s: %d %v %q", name, resp.StatusCode, resp.Header, body)
+		}
+	}
 	resp, body := call(t, ts, "GET", "/api/scans/two/report.json", "")
 	wantStatus(t, resp, body, 200)
 	if cd := resp.Header.Get("Content-Disposition"); !strings.HasPrefix(cd, `attachment; filename="lanlord-`) {

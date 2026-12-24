@@ -11,6 +11,7 @@ export function findings({ query }) {
   const values = ["all", ...SEVERITIES];
   const count = h("p", { class: "lede", role: "status" });
   const list = h("div");
+  const accepted = h("div");
   const chips = values.map((value) => h("button", { type: "button", class: "chip",
     onclick: () => { severity = value; draw(); } }));
 
@@ -36,12 +37,17 @@ export function findings({ query }) {
     title: "Findings",
     el: h("div", {},
       h("div", { class: "page-head" }, h("h1", {}, "Findings"), count),
-      h("div", { class: "chips", role: "group", "aria-label": "Filter by severity" }, chips), list),
+      h("div", { class: "chips", role: "group", "aria-label": "Filter by severity" }, chips), list, accepted),
     async refresh() {
       const data = await api.overview();
       all = data.grade.findings;
       names = new Map(data.devices.map((d) => [d.id, deviceName(d)]));
       draw();
+      const risks = data.grade.accepted ?? [];
+      replace(accepted, risks.length > 0 && [
+        h("h2", { class: "section-title" }, "Accepted by your policy"),
+        h("ul", { class: "finding-list panel flush" }, risks.map((f) => findingItem(f, names.get(f.device_id) ?? f.ip))),
+      ]);
     },
   };
 }

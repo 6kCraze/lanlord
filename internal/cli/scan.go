@@ -28,9 +28,15 @@ func (a *app) scan(ctx context.Context, args []string) error {
 	asJSON := fs.Bool("json", false, "print JSON to stdout, progress to stderr")
 	noSave := fs.Bool("no-save", false, "do not store the result or compare with earlier scans")
 	reportPath := fs.String("report", "", "also write an HTML report to `file`")
+	csvDir := fs.String("csv", "", "also write devices.csv and findings.csv to `folder`")
 	positional, err := a.parse(fs, args, 1)
 	if err != nil {
 		return err
+	}
+	if *csvDir != "" {
+		if info, err := os.Stat(*csvDir); err != nil || !info.IsDir() {
+			return usagef("--csv: folder %q does not exist", *csvDir)
+		}
 	}
 	// Learn about a mistyped directory now, not after a long scan.
 	if *reportPath != "" {
@@ -60,6 +66,12 @@ func (a *app) scan(ctx context.Context, args []string) error {
 			return err
 		}
 		fmt.Fprintf(a.stderr, "Report written to %s\n", *reportPath)
+	}
+	if *csvDir != "" {
+		if err := a.saveCSV(*csvDir, res); err != nil {
+			return err
+		}
+		fmt.Fprintf(a.stderr, "devices.csv and findings.csv written to %s\n", *csvDir)
 	}
 	if *asJSON {
 		return a.writeJSON(a.stdout, res)
@@ -91,9 +103,26 @@ func (a *app) runScan(ctx context.Context, sc model.Scanner, opts model.ScanOpti
 	return res, nil
 }
 
-// saveReport keeps the file private: it lists a network's weak points.
+func (a *app) saveCSV(dir string, res results) error {
+	devices, err := createPrivate(filepath.Join(dir, "devices.csv"))
+	if err != nil {
+		return fmt.Errorf("create CSV: %w", err)
+	}
+	findings, err := createPrivate(filepath.Join(dir, "findings.csv"))
+	if err != nil {
+		return errors.Join(fmt.Errorf("create CSV: %w", err), devices.Close())
+	}
+	return errors.Join(a.writeCSV(devices, findings, res), devices.Close(), findings.Close())
+}
+
+// createPrivate makes files only the user can read: they list a network's weak
+// points.
+func createPrivate(path string) (*os.File, error) {
+	return os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+}
+
 func (a *app) saveReport(path string, res results) error {
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+	f, err := createPrivate(path)
 	if err != nil {
 		return fmt.Errorf("create report: %w", err)
 	}
@@ -144,6 +173,7 @@ func (a *app) watch(ctx context.Context, args []string) error {
 	fs := a.flags("watch")
 	var f scanFlags
 	f.register(fs)
+	notify := fs.Bool("notify", false, "show a desktop notification for new devices and risky ports")
 	interval := fs.Duration("interval", 5*time.Minute, "`time` between scans, at least 1m")
 	positional, err := a.parse(fs, args, 1)
 	if err != nil {
@@ -171,7 +201,7 @@ func (a *app) watch(ctx context.Context, args []string) error {
 	tick := time.NewTicker(*interval)
 	defer tick.Stop()
 	for {
-		if err := a.watchOnce(ctx, s, sc, opts, db); err != nil {
+		if err := a.watchOnce(ctx, s, sc, opts, db, *notify); err != nil {
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
@@ -187,7 +217,7 @@ func (a *app) watch(ctx context.Context, args []string) error {
 	}
 }
 
-func (a *app) watchOnce(ctx context.Context, s *screen, sc model.Scanner, opts model.ScanOptions, db inventory) error {
+func (a *app) watchOnce(ctx context.Context, s *screen, sc model.Scanner, opts model.ScanOptions, db inventory, notify bool) error {
 	scan, err := sc.Scan(ctx, opts, nil)
 	if err != nil {
 		return fmt.Errorf("scan failed: %w", err)
@@ -203,6 +233,15 @@ func (a *app) watchOnce(ctx context.Context, s *screen, sc model.Scanner, opts m
 	for _, c := range changes {
 		out += changeLine(s, c)
 	}
-	_, err = io.WriteString(s.w, out)
-	return err
+	if _, err = io.WriteString(s.w, out); err != nil || !notify {
+		return err
+	}
+	for _, n := range alertsFor(changes, a.evaluate(scan)) {
+		// The change is already printed and stored, so this is not fatal.
+		if err := a.notify(ctx, n); err != nil {
+			fmt.Fprintf(a.stderr, "Could not show a notification: %s\n", clean(err.Error()))
+			break
+		}
+	}
+	return nil
 }

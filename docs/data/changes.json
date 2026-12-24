@@ -1,0 +1,150 @@
+[
+  {
+    "action": "first scan (baseline)",
+    "expected": [],
+    "reported": [],
+    "correct": true
+  },
+  {
+    "action": "nothing changed, repeat 1",
+    "expected": [],
+    "reported": [],
+    "correct": true
+  },
+  {
+    "action": "nothing changed, repeat 2",
+    "expected": [],
+    "reported": [],
+    "correct": true
+  },
+  {
+    "action": "nothing changed, repeat 3",
+    "expected": [],
+    "reported": [],
+    "correct": true
+  },
+  {
+    "action": "nothing changed, repeat 4",
+    "expected": [],
+    "reported": [],
+    "correct": true
+  },
+  {
+    "action": "nothing changed, repeat 5",
+    "expected": [],
+    "reported": [],
+    "correct": true
+  },
+  {
+    "action": "new device joins",
+    "expected": [
+      [
+        "device_joined",
+        "10.77.0.60",
+        0
+      ]
+    ],
+    "reported": [
+      [
+        "device_joined",
+        "10.77.0.60",
+        0
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "action": "port 8080 opens on quiet",
+    "expected": [
+      [
+        "port_opened",
+        "10.77.0.30",
+        8080
+      ]
+    ],
+    "reported": [
+      [
+        "port_opened",
+        "10.77.0.30",
+        8080
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "action": "port 8080 closes on quiet",
+    "expected": [
+      [
+        "port_closed",
+        "10.77.0.30",
+        8080
+      ]
+    ],
+    "reported": [
+      [
+        "port_closed",
+        "10.77.0.30",
+        8080
+      ]
+    ],
+    "correct": true
+  },
+  {
+    "action": "device leaves",
+    "expected": [
+      [
+        "device_left",
+        "10.77.0.60",
+        0
+      ]
+    ],
+    "reported": [
+      [
+        "device_left",
+        "10.77.0.31",
+        0
+      ],
+      [
+        "device_left",
+        "10.77.0.60",
+        0
+      ]
+    ],
+    "correct": false
+  },
+  {
+    "action": "same device returns at a new address",
+    "expected": [
+      [
+        "device_returned",
+        "10.77.0.61",
+        0
+      ]
+    ],
+    "reported": [
+      [
+        "device_returned",
+        "10.77.0.31",
+        0
+      ],
+      [
+        "device_returned",
+        "10.77.0.61",
+        0
+      ]
+    ],
+    "correct": false
+  },
+  {
+    "action": "device changes address between scans",
+    "expected": [
+      [
+        "ip_changed",
+        "10.77.0.62",
+        0
+      ]
+    ],
+    "reported": [],
+    "correct": false
+  }
+]

@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/6kCraze/lanlord/internal/checks"
 	"github.com/6kCraze/lanlord/internal/model"
 	"github.com/6kCraze/lanlord/internal/store"
 )
@@ -32,6 +33,7 @@ type Config struct {
 	DefaultTarget string
 	Demo          bool
 	Version       string
+	Evaluate      func(*model.Scan) model.Grade // nil means the built-in rules
 }
 
 // dataStore is the part of *store.Store the server uses. It lets the tests
@@ -80,6 +82,9 @@ func newServer(cfg Config, st dataStore) (*Server, error) {
 	if err != nil {
 		return nil, fmt.Errorf("server: %w", err)
 	}
+	if cfg.Evaluate == nil {
+		cfg.Evaluate = checks.Evaluate
+	}
 	h := newHub()
 	s := &Server{
 		cfg: cfg, addr: addr, store: st, hub: h,
@@ -103,6 +108,8 @@ func (s *Server) routes(assets fs.FS) http.Handler {
 	mux.HandleFunc("GET /api/scans/{id}", s.handleScan)
 	mux.HandleFunc("GET /api/scans/{id}/report.json", s.handleReportJSON)
 	mux.HandleFunc("GET /api/scans/{id}/report.html", s.handleReportHTML)
+	mux.HandleFunc("GET /api/scans/{id}/devices.csv", s.handleDevicesCSV)
+	mux.HandleFunc("GET /api/scans/{id}/findings.csv", s.handleFindingsCSV)
 	mux.HandleFunc("GET /api/devices/{id}", s.handleDevice)
 	mux.HandleFunc("PATCH /api/devices/{id}", s.handleUpdateDevice)
 	mux.HandleFunc("GET /api/changes", s.handleChanges)

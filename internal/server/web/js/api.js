@@ -35,5 +35,5 @@ export const api = {
   updateDevice: (id, patch) => request("PATCH", device(id), patch),
   startScan: (target) => request("POST", "/api/scans", { target }),
   cancelScan: () => request("DELETE", "/api/scans/current"),
-  reportURL: (id, format) => `/api/scans/${encodeURIComponent(id)}/report.${format}`,
+  reportURL: (id, file) => `/api/scans/${encodeURIComponent(id)}/${file}`,
 };

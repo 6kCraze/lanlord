@@ -16,6 +16,7 @@ const (
 	probeHTTP                     // send GET /
 	probeHTTPS                    // TLS handshake, then GET /
 	probeTLS                      // TLS handshake, then listen
+	probeAsk                      // send the one harmless request in questions
 	probeNone                     // connect and hang up, exchange nothing
 )
 
@@ -41,16 +42,16 @@ var portTable = map[int]portInfo{
 	853: {"dns-over-tls", probeTLS}, 873: {"rsync", probeListen}, 902: {"vmware-auth", probeListen},
 	993: {"imaps", probeTLS}, 995: {"pop3s", probeTLS}, 1080: {"socks", probeListen},
 	1194: {"openvpn", probeListen}, 1433: {"mssql", probeListen}, 1521: {"oracle", probeListen},
-	1723: {"pptp", probeListen}, 1880: {"node-red", probeHTTP}, 1883: {"mqtt", probeListen},
+	1723: {"pptp", probeListen}, 1880: {"node-red", probeHTTP}, 1883: {"mqtt", probeAsk},
 	1900: {"upnp", probeHTTP}, 2049: {"nfs", probeListen}, 2222: {"ssh", probeListen},
 	2323: {"telnet", probeListen}, 2375: {"docker", probeHTTP}, 2376: {"docker-tls", probeTLS},
 	3000: {"http", probeHTTP}, 3001: {"http", probeHTTP}, 3128: {"http-proxy", probeHTTP},
 	3306: {"mysql", probeListen}, 3389: {"rdp", probeListen}, 3689: {"daap", probeHTTP},
 	4443: {"https", probeHTTPS}, 5000: {"http", probeHTTP}, 5001: {"https", probeHTTPS},
 	5060: {"sip", probeListen}, 5061: {"sips", probeTLS}, 5222: {"xmpp", probeListen},
-	5432: {"postgresql", probeListen}, 5555: {"adb", probeListen}, 5672: {"amqp", probeListen},
+	5432: {"postgresql", probeAsk}, 5555: {"adb", probeListen}, 5672: {"amqp", probeListen},
 	5900: {"vnc", probeListen}, 5901: {"vnc", probeListen}, 5985: {"winrm", probeHTTP},
-	5986: {"winrm", probeHTTPS}, 6379: {"redis", probeListen}, 6443: {"kubernetes", probeHTTPS},
+	5986: {"winrm", probeHTTPS}, 6379: {"redis", probeAsk}, 6443: {"kubernetes", probeHTTPS},
 	7000: {"airplay", probeListen}, 7070: {"http", probeHTTP}, 7547: {"cwmp", probeHTTP},
 	8000: {"http", probeHTTP}, 8006: {"https", probeHTTPS}, 8008: {"http", probeHTTP},
 	8009: {"googlecast", probeTLS}, 8080: {"http", probeHTTP}, 8081: {"http", probeHTTP},
@@ -60,8 +61,8 @@ var portTable = map[int]portInfo{
 	8554: {"rtsp", probeListen}, 8834: {"https", probeHTTPS}, 8883: {"mqtts", probeTLS},
 	8888: {"http", probeHTTP}, 9000: {"http", probeHTTP}, 9001: {"http", probeHTTP},
 	9090: {"http", probeHTTP}, 9091: {"http", probeHTTP}, 9200: {"elasticsearch", probeHTTP},
-	9443: {"https", probeHTTPS}, 10000: {"http", probeHTTP}, 11211: {"memcached", probeListen},
-	27017: {"mongodb", probeListen}, 32400: {"plex", probeHTTP}, 32469: {"http", probeHTTP},
+	9443: {"https", probeHTTPS}, 10000: {"http", probeHTTP}, 11211: {"memcached", probeAsk},
+	27017: {"mongodb", probeAsk}, 32400: {"plex", probeHTTP}, 32469: {"http", probeHTTP},
 	49152: {"upnp", probeHTTP}, 62078: {"iphone-sync", probeListen},
 
 	// Raw printing: whatever arrives here comes out on paper.

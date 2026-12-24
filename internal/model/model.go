@@ -120,7 +120,8 @@ type Finding struct {
 	Evidence   string      `json:"evidence"`
 	Why        string      `json:"why"`
 	Fix        string      `json:"fix"`
-	References []Reference `json:"references"` // never nil
+	References []Reference `json:"references"`     // never nil
+	Note       string      `json:"note,omitempty"` // set when the user's policy changed this finding
 }
 
 // Grade summarizes the findings of a scan.
@@ -130,6 +131,7 @@ type Grade struct {
 	Reasons  []string         `json:"reasons"`
 	Counts   map[Severity]int `json:"counts"`
 	Findings []Finding        `json:"findings"` // most severe first, never nil
+	Accepted []Finding        `json:"accepted"` // accepted by the policy, not scored, never nil
 }
 
 type EventType string

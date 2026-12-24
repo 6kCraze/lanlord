@@ -18,6 +18,19 @@ func Seed(ctx context.Context, st *store.Store) error {
 			return fmt.Errorf("seed demo scan %s: %w", scan.ID, err)
 		}
 	}
+	// The household has vetted its own devices, so the stranger stands out.
+	devices, err := st.ListDevices(ctx)
+	if err != nil {
+		return fmt.Errorf("list demo devices: %w", err)
+	}
+	for _, d := range devices {
+		if d.Host.MAC == macOf(stranger) {
+			continue
+		}
+		if err := st.UpdateDevice(ctx, d.ID, d.Label, true); err != nil {
+			return fmt.Errorf("trust demo device %s: %w", d.ID, err)
+		}
+	}
 	return nil
 }
 

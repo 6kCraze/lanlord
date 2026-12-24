@@ -1,0 +1,451 @@
+{
+  "id": "20261224-232811-dd1ebd3c",
+  "target": "10.77.0.0/24",
+  "started_at": "2026-12-24T23:28:11.564086567Z",
+  "finished_at": "2026-12-24T23:28:24.479069702Z",
+  "ports": [
+    21,
+    22,
+    23,
+    25,
+    53,
+    80,
+    81,
+    88,
+    110,
+    111,
+    135,
+    139,
+    143,
+    389,
+    443,
+    445,
+    465,
+    512,
+    513,
+    514,
+    515,
+    548,
+    554,
+    587,
+    631,
+    636,
+    853,
+    873,
+    902,
+    993,
+    995,
+    1080,
+    1194,
+    1433,
+    1723,
+    1880,
+    1883,
+    1900,
+    2049,
+    2222,
+    2323,
+    2375,
+    2376,
+    3000,
+    3001,
+    3128,
+    3306,
+    3389,
+    3689,
+    4443,
+    5000,
+    5001,
+    5060,
+    5061,
+    5432,
+    5555,
+    5672,
+    5900,
+    5901,
+    5985,
+    5986,
+    6379,
+    6443,
+    7000,
+    7070,
+    7547,
+    8000,
+    8006,
+    8008,
+    8009,
+    8080,
+    8081,
+    8083,
+    8086,
+    8088,
+    8089,
+    8096,
+    8123,
+    8200,
+    8291,
+    8443,
+    8554,
+    8834,
+    8883,
+    8888,
+    9000,
+    9001,
+    9090,
+    9091,
+    9100,
+    9200,
+    9443,
+    10000,
+    11211,
+    27017,
+    32400,
+    32469,
+    49152,
+    62078
+  ],
+  "hosts": [
+    {
+      "ip": "10.77.0.1",
+      "mac": "0a:f7:c4:d0:92:d0",
+      "random_mac": true,
+      "gateway": false,
+      "latency_ms": 0.53,
+      "services": [
+        {
+          "port": 22,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "ssh",
+          "guessed": false,
+          "product": "OpenSSH",
+          "version": "9.6",
+          "banner": "SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.16",
+          "tls": false
+        }
+      ]
+    },
+    {
+      "ip": "10.77.0.2",
+      "mac": "d2:7f:50:ab:3c:ec",
+      "random_mac": true,
+      "hostname": "ll-gateway.lanlord-lab",
+      "gateway": true,
+      "latency_ms": 0.41,
+      "services": [
+        {
+          "port": 80,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "http",
+          "guessed": false,
+          "product": "nginx",
+          "version": "1.28.3",
+          "banner": "HTTP/1.1 200 OK | Server: nginx/1.28.3 | Title: Router login",
+          "tls": false
+        }
+      ]
+    },
+    {
+      "ip": "10.77.0.10",
+      "mac": "f2:27:dd:38:ce:5a",
+      "random_mac": true,
+      "hostname": "ll-nas.lanlord-lab",
+      "gateway": false,
+      "latency_ms": 0.11,
+      "services": [
+        {
+          "port": 21,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "ftp",
+          "guessed": false,
+          "product": "vsFTPd",
+          "version": "3.0.5",
+          "banner": "220 (vsFTPd 3.0.5)",
+          "tls": false
+        },
+        {
+          "port": 22,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "ssh",
+          "guessed": false,
+          "product": "OpenSSH",
+          "version": "10.0",
+          "banner": "SSH-2.0-OpenSSH_10.0",
+          "tls": false
+        },
+        {
+          "port": 443,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "https",
+          "guessed": false,
+          "product": "nginx",
+          "version": "1.28.3",
+          "banner": "HTTP/1.1 200 OK | Server: nginx/1.28.3 | Title: NAS | Certificate: nas.lab.internal",
+          "tls": true
+        }
+      ]
+    },
+    {
+      "ip": "10.77.0.11",
+      "mac": "c6:4c:6f:81:ca:70",
+      "random_mac": true,
+      "hostname": "ll-legacy.lanlord-lab",
+      "gateway": false,
+      "latency_ms": 0.21,
+      "services": [
+        {
+          "port": 23,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "telnet",
+          "guessed": false,
+          "tls": false
+        },
+        {
+          "port": 2222,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "ssh",
+          "guessed": false,
+          "product": "OpenSSH",
+          "version": "10.0",
+          "banner": "SSH-2.0-OpenSSH_10.0",
+          "tls": false
+        }
+      ]
+    },
+    {
+      "ip": "10.77.0.20",
+      "mac": "e6:7b:e3:73:9a:ce",
+      "random_mac": true,
+      "hostname": "ll-redis.lanlord-lab",
+      "gateway": false,
+      "latency_ms": 0.08,
+      "services": [
+        {
+          "port": 6379,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "redis",
+          "guessed": true,
+          "tls": false
+        }
+      ]
+    },
+    {
+      "ip": "10.77.0.21",
+      "mac": "52:9e:ec:b1:ed:c4",
+      "random_mac": true,
+      "hostname": "ll-postgres.lanlord-lab",
+      "gateway": false,
+      "latency_ms": 0.06,
+      "services": [
+        {
+          "port": 5432,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "postgresql",
+          "guessed": true,
+          "tls": false
+        }
+      ]
+    },
+    {
+      "ip": "10.77.0.22",
+      "mac": "ce:72:23:8e:a4:ef",
+      "random_mac": true,
+      "hostname": "ll-mariadb.lanlord-lab",
+      "gateway": false,
+      "latency_ms": 0.09,
+      "services": [
+        {
+          "port": 3306,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "mysql",
+          "guessed": false,
+          "product": "MariaDB",
+          "version": "11.8.10",
+          "banner": "11.8.10-MariaDB-ubu2404",
+          "tls": false
+        }
+      ]
+    },
+    {
+      "ip": "10.77.0.23",
+      "mac": "46:45:69:02:9e:4c",
+      "random_mac": true,
+      "hostname": "ll-mongo.lanlord-lab",
+      "gateway": false,
+      "latency_ms": 0.06,
+      "services": [
+        {
+          "port": 27017,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "mongodb",
+          "guessed": true,
+          "tls": false
+        }
+      ]
+    },
+    {
+      "ip": "10.77.0.24",
+      "mac": "86:6e:5b:2c:dd:6c",
+      "random_mac": true,
+      "hostname": "ll-memcache.lanlord-lab",
+      "gateway": false,
+      "latency_ms": 0.06,
+      "services": [
+        {
+          "port": 11211,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "memcached",
+          "guessed": true,
+          "tls": false
+        }
+      ]
+    },
+    {
+      "ip": "10.77.0.25",
+      "mac": "2e:dc:fa:51:d5:17",
+      "random_mac": true,
+      "hostname": "ll-registry.lanlord-lab",
+      "gateway": false,
+      "latency_ms": 0.07,
+      "services": [
+        {
+          "port": 5000,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "http",
+          "guessed": false,
+          "banner": "HTTP/1.1 200 OK",
+          "tls": false
+        }
+      ]
+    },
+    {
+      "ip": "10.77.0.26",
+      "mac": "92:b3:e4:d2:f8:67",
+      "random_mac": true,
+      "hostname": "ll-mqtt.lanlord-lab",
+      "gateway": false,
+      "latency_ms": 0.06,
+      "services": [
+        {
+          "port": 1883,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "mqtt",
+          "guessed": true,
+          "tls": false
+        }
+      ]
+    },
+    {
+      "ip": "10.77.0.30",
+      "mac": "92:1b:35:ab:f7:0c",
+      "random_mac": true,
+      "hostname": "ll-quiet.lanlord-lab",
+      "gateway": false,
+      "latency_ms": 0.51,
+      "services": []
+    },
+    {
+      "ip": "10.77.0.31",
+      "mac": "fe:1c:45:20:15:ca",
+      "random_mac": true,
+      "hostname": "ll-stealth.lanlord-lab",
+      "gateway": false,
+      "latency_ms": 0,
+      "services": []
+    },
+    {
+      "ip": "10.77.0.40",
+      "mac": "0a:34:a1:ed:53:8e",
+      "random_mac": true,
+      "hostname": "ll-oddities.lanlord-lab",
+      "gateway": false,
+      "latency_ms": 0.08,
+      "services": [
+        {
+          "port": 21,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "ftp",
+          "guessed": true,
+          "banner": "220 pwned <script>alert(1)</script> gnp.exe",
+          "tls": false
+        },
+        {
+          "port": 23,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "telnet",
+          "guessed": true,
+          "banner": "xxxxxxxxxx",
+          "tls": false
+        },
+        {
+          "port": 25,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "smtp",
+          "guessed": true,
+          "banner": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "tls": false
+        },
+        {
+          "port": 80,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "ssh",
+          "guessed": false,
+          "product": "OpenSSH",
+          "version": "9.6",
+          "banner": "SSH-2.0-OpenSSH_9.6",
+          "tls": false
+        },
+        {
+          "port": 443,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "https",
+          "guessed": true,
+          "tls": false
+        },
+        {
+          "port": 3306,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "mysql",
+          "guessed": true,
+          "tls": false
+        },
+        {
+          "port": 8080,
+          "protocol": "tcp",
+          "state": "open",
+          "name": "http",
+          "guessed": true,
+          "tls": false
+        }
+      ]
+    },
+    {
+      "ip": "10.77.0.250",
+      "mac": "42:72:e6:2a:8a:42",
+      "random_mac": true,
+      "hostname": "scanner",
+      "gateway": false,
+      "latency_ms": 0,
+      "services": []
+    }
+  ]
+}
