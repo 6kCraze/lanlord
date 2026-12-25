@@ -114,7 +114,4 @@ The idea came from [Moises-ITS/Network-Scanner](https://github.com/Moises-ITS/Ne
 a Flask front end for Nmap. Lanlord was written from scratch and shares no code
 with it.
 
-Built with heavy use of Claude Code, an AI coding assistant, which wrote most of
-the code, tests and documentation under my direction.
-
 [MIT license](LICENSE)
