@@ -1,6 +1,12 @@
 package scanner
 
-import "strings"
+import (
+	"bufio"
+	"io"
+	"os"
+	"strings"
+	"sync"
+)
 
 // ouiByVendor is a deliberately small list of MAC prefixes for devices that
 // are common at home. Every entry was checked against a public copy of the
@@ -66,5 +72,42 @@ func vendorFor(mac string) string {
 	if len(mac) < 8 {
 		return ""
 	}
-	return vendorByOUI[mac[:8]]
+	if v := vendorByOUI[mac[:8]]; v != "" {
+		return v
+	}
+	digits := strings.ReplaceAll(mac, ":", "")
+	installed := installedVendors()
+	for _, n := range []int{9, 7, 6} { // the most specific assignment first
+		if len(digits) >= n && installed[digits[:n]] != "" {
+			return installed[digits[:n]]
+		}
+	}
+	return ""
+}
+
+// installedVendors reads the full list that comes with Nmap, if Nmap is
+// installed. Its licence does not allow shipping a copy here.
+var installedVendors = sync.OnceValue(func() map[string]string {
+	for _, dir := range []string{"/opt/homebrew", "/usr/local", "/usr"} {
+		f, err := os.Open(dir + "/share/nmap/nmap-mac-prefixes")
+		if err != nil {
+			continue
+		}
+		defer f.Close()
+		return parseVendorFile(f)
+	}
+	return nil
+})
+
+// parseVendorFile reads lines such as "B827EB Raspberry Pi Foundation".
+func parseVendorFile(r io.Reader) map[string]string {
+	vendors := make(map[string]string)
+	lines := bufio.NewScanner(r)
+	for lines.Scan() {
+		prefix, vendor, ok := strings.Cut(lines.Text(), " ")
+		if ok && !strings.HasPrefix(prefix, "#") {
+			vendors[strings.ToLower(prefix)] = sanitize(vendor, 60)
+		}
+	}
+	return vendors
 }

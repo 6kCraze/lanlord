@@ -88,8 +88,9 @@ export function device({ id }) {
         h("div", {}, title(current), h("p", { class: "lede" }, statusTag(statusOf(current, findings)))),
         trustSwitch(current)),
       h("dl", { class: "facts" }, facts.map(([name, value]) => h("div", {}, h("dt", {}, name), h("dd", {}, value)))),
-      panel("Services", {}, host.services.length
+      panel("Services", { action: host.silent && h("span", { class: "meta" }, "Did not answer the last scan") }, host.services.length
         ? servicesTable(host.services)
+        : host.silent ? empty("Ports unknown", "This device is asleep or behind a firewall, so Lanlord could not check its ports.")
         : empty("No open ports", "None of the ports Lanlord checked were open.")),
       h("div", { class: "columns" },
         panel("Findings", { action: h("span", { class: "meta" }, plural(findings.length, "finding")) }, findings.length

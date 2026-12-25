@@ -43,6 +43,7 @@ const (
 
 	defaultIOTimeout = 2 * time.Second
 	dnsTimeout       = time.Second
+	minNameTime      = 1500 * time.Millisecond
 	// Linux gives up on a silent neighbor after 8 seconds: a 5 second delay and
 	// three requests one second apart.
 	confirmTimeout = 10 * time.Second
@@ -60,7 +61,9 @@ type Scanner struct {
 	gateway    func(ctx context.Context) (netip.Addr, bool)
 	localAddrs func() ([]localAddr, error)
 	lookupAddr func(ctx context.Context, ip string) ([]string, error)
-	ioTimeout  time.Duration
+	// names asks devices what they are called until ctx ends. It may be nil.
+	names     func(ctx context.Context, known func() []netip.Addr, found func(netip.Addr, string, int))
+	ioTimeout time.Duration
 }
 
 var _ model.Scanner = (*Scanner)(nil)
@@ -70,6 +73,7 @@ func New() *Scanner {
 	return &Scanner{
 		dial:       (&net.Dialer{KeepAlive: -1}).DialContext,
 		neighbors:  systemNeighbors,
+		names:      systemNames,
 		gateway:    systemGateway,
 		localAddrs: systemLocalAddrs,
 		lookupAddr: net.DefaultResolver.LookupAddr,
@@ -104,6 +108,8 @@ func (s *Scanner) Scan(ctx context.Context, opts model.ScanOptions, emit func(mo
 		events:  &emitter{scanID: newScanID(started), emit: emit},
 		hosts:   make(map[netip.Addr]*model.Host),
 		reached: make(map[netip.Addr]bool),
+		replied: make(map[netip.Addr]bool),
+		names:   make(map[netip.Addr]announced),
 		local:   make(map[netip.Addr]localAddr),
 	}
 	perSec := withDefault(opts.RatePerSec, defaultRate, maxRate)
@@ -160,6 +166,15 @@ type run struct {
 	hosts map[netip.Addr]*model.Host
 	// reached holds addresses our packets were at least sent to.
 	reached map[netip.Addr]bool
+	// replied holds addresses that accepted or refused a connection.
+	replied map[netip.Addr]bool
+	names   map[netip.Addr]announced
+}
+
+// announced is a name a device gave itself; a higher rank is a better name.
+type announced struct {
+	name string
+	rank int
 }
 
 func (r *run) scan(ctx context.Context) ([]model.Host, error) {
@@ -175,7 +190,61 @@ func (r *run) scan(ctx context.Context) ([]model.Host, error) {
 	if err := r.discover(ctx); err != nil {
 		return nil, err
 	}
-	return r.scanServices(ctx)
+	if r.Scanner.names == nil || r.prefix.Addr().IsLoopback() {
+		return r.scanServices(ctx)
+	}
+	return r.scanWithNames(ctx)
+}
+
+// scanWithNames collects names while the ports are being checked, so they cost
+// no extra time unless the port scan is very short.
+func (r *run) scanWithNames(ctx context.Context) ([]model.Host, error) {
+	listenCtx, stop := context.WithCancel(ctx)
+	finished := make(chan struct{})
+	go func() {
+		defer close(finished)
+		r.Scanner.names(listenCtx, r.knownAddrs, r.announce)
+	}()
+	enough := time.After(minNameTime)
+	hosts, err := r.scanServices(ctx)
+	if err == nil {
+		select {
+		case <-enough:
+		case <-ctx.Done():
+		}
+	}
+	stop()
+	<-finished
+	for i := range hosts {
+		addr, _ := netip.ParseAddr(hosts[i].IP)
+		hosts[i].Hostname = r.bestName(addr, hosts[i].Hostname)
+	}
+	return hosts, err
+}
+
+func (r *run) knownAddrs() []netip.Addr {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return slices.Collect(mapKeys(r.hosts))
+}
+
+func (r *run) announce(from netip.Addr, name string, rank int) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.hosts[from] != nil && rank > r.names[from].rank {
+		r.names[from] = announced{name, rank}
+	}
+}
+
+// bestName prefers what the device calls itself over DNS, and DNS over the
+// technical Bonjour name.
+func (r *run) bestName(addr netip.Addr, dns string) string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if n := r.names[addr]; n.rank > nameHost || dns == "" {
+		return n.name
+	}
+	return dns
 }
 
 func (r *run) discover(ctx context.Context) error {
@@ -233,8 +302,17 @@ func (r *run) discover(ctx context.Context) error {
 	if r.blocked(table) {
 		return errBlocked
 	}
+	// A device that just changed address is briefly listed under both, and some
+	// routers answer ARP for addresses nobody uses. So once a MAC has answered
+	// us directly, silent entries with the same MAC are not further devices.
+	answered := make(map[string]bool)
+	for addr, n := range table {
+		if r.hasHost(addr) {
+			answered[n.mac] = true
+		}
+	}
 	for _, addr := range slices.SortedFunc(mapKeys(table), netip.Addr.Compare) {
-		if !isHostAddr(r.prefix, addr) {
+		if !isHostAddr(r.prefix, addr) || answered[table[addr].mac] && !r.hasHost(addr) {
 			continue
 		}
 		r.addHost(addr, 0)
@@ -391,6 +469,11 @@ func (r *run) scanServices(ctx context.Context) ([]model.Host, error) {
 			if err := fatal(ctx, err); err != nil {
 				return err
 			}
+			if !hostAnswered(err) {
+				j.mu.Lock()
+				j.host.Unanswered = append(j.host.Unanswered, j.port)
+				j.mu.Unlock()
+			}
 		} else {
 			svc := p.identify(ctx, ap, conn)
 			j.mu.Lock()
@@ -414,7 +497,14 @@ func (r *run) scanServices(ctx context.Context) ([]model.Host, error) {
 }
 
 func (r *run) finishHost(ctx context.Context, j *hostJob) {
-	j.host.Hostname = r.hostname(ctx, j.addr)
+	j.host.Hostname = r.bestName(j.addr, r.hostname(ctx, j.addr))
+	r.mu.Lock()
+	j.host.Silent = !r.replied[j.addr]
+	r.mu.Unlock()
+	slices.Sort(j.host.Unanswered)
+	if j.host.Silent {
+		j.host.Unanswered = nil // implied
+	}
 	slices.SortFunc(j.host.Services, func(a, b model.Service) int { return a.Port - b.Port })
 	if ctx.Err() == nil { // otherwise the details may be incomplete
 		r.events.host(model.EventHostDone, *j.host)
@@ -453,11 +543,14 @@ func (r *run) connect(ctx context.Context, ap netip.AddrPort) (net.Conn, time.Du
 	start := time.Now()
 	conn, err := r.dial(dialCtx, "tcp4", ap.String())
 	latency := time.Since(start)
+	r.mu.Lock()
 	if !errors.Is(err, syscall.EHOSTUNREACH) {
-		r.mu.Lock()
 		r.reached[ap.Addr()] = true
-		r.mu.Unlock()
 	}
+	if err == nil || hostAnswered(err) {
+		r.replied[ap.Addr()] = true
+	}
+	r.mu.Unlock()
 	return conn, latency, err
 }
 

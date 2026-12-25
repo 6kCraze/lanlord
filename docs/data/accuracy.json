@@ -4,6 +4,68 @@
     {
       "hosts_expected": 13,
       "hosts_found": 13,
+      "phantom_hosts": [
+        "10.77.0.62"
+      ],
+      "ports_expected": 21,
+      "ports_found": 20,
+      "missed": [
+        [
+          "10.77.0.26",
+          9883
+        ]
+      ],
+      "false_ports": [],
+      "seconds": 14.5
+    },
+    {
+      "hosts_expected": 13,
+      "hosts_found": 13,
+      "phantom_hosts": [],
+      "ports_expected": 21,
+      "ports_found": 20,
+      "missed": [
+        [
+          "10.77.0.26",
+          9883
+        ]
+      ],
+      "false_ports": [],
+      "seconds": 13.09
+    },
+    {
+      "hosts_expected": 13,
+      "hosts_found": 13,
+      "phantom_hosts": [],
+      "ports_expected": 21,
+      "ports_found": 20,
+      "missed": [
+        [
+          "10.77.0.26",
+          9883
+        ]
+      ],
+      "false_ports": [],
+      "seconds": 12.97
+    },
+    {
+      "hosts_expected": 13,
+      "hosts_found": 13,
+      "phantom_hosts": [],
+      "ports_expected": 21,
+      "ports_found": 20,
+      "missed": [
+        [
+          "10.77.0.26",
+          9883
+        ]
+      ],
+      "false_ports": [],
+      "seconds": 13.0
+    },
+    {
+      "hosts_expected": 13,
+      "hosts_found": 13,
       "phantom_hosts": [],
       "ports_expected": 21,
       "ports_found": 20,
@@ -15,36 +77,6 @@
       ],
       "false_ports": [],
       "seconds": 12.95
-    },
-    {
-      "hosts_expected": 13,
-      "hosts_found": 13,
-      "phantom_hosts": [],
-      "ports_expected": 21,
-      "ports_found": 20,
-      "missed": [
-        [
-          "10.77.0.26",
-          9883
-        ]
-      ],
-      "false_ports": [],
-      "seconds": 13.02
-    },
-    {
-      "hosts_expected": 13,
-      "hosts_found": 13,
-      "phantom_hosts": [],
-      "ports_expected": 21,
-      "ports_found": 20,
-      "missed": [
-        [
-          "10.77.0.26",
-          9883
-        ]
-      ],
-      "false_ports": [],
-      "seconds": 29.43
     }
   ],
   "nmap_connect": {
@@ -60,10 +92,10 @@
       ]
     ],
     "false_ports": [],
-    "seconds": 4.0
+    "seconds": 3.97
   },
   "nmap_sV": {
-    "seconds": 49.73,
+    "seconds": 41.78,
     "note": "oddities ports 23, 25 and 443 excluded"
   },
   "identification": [
@@ -129,8 +161,8 @@
       "lanlord_version": null,
       "nmap": "telnet",
       "nmap_method": "probed",
-      "nmap_product": "BusyBox telnetd",
-      "nmap_version": "1.14.0 or later"
+      "nmap_product": null,
+      "nmap_version": null
     },
     {
       "device": "legacy",
@@ -150,7 +182,7 @@
       "port": 6379,
       "actual": "redis",
       "lanlord": "redis",
-      "lanlord_guessed": true,
+      "lanlord_guessed": false,
       "lanlord_product": null,
       "lanlord_version": null,
       "nmap": "redis",
@@ -163,8 +195,8 @@
       "port": 5432,
       "actual": "postgresql",
       "lanlord": "postgresql",
-      "lanlord_guessed": true,
-      "lanlord_product": null,
+      "lanlord_guessed": false,
+      "lanlord_product": "PostgreSQL",
       "lanlord_version": null,
       "nmap": "postgresql",
       "nmap_method": "probed",
@@ -189,8 +221,8 @@
       "port": 27017,
       "actual": "mongodb",
       "lanlord": "mongodb",
-      "lanlord_guessed": true,
-      "lanlord_product": null,
+      "lanlord_guessed": false,
+      "lanlord_product": "MongoDB",
       "lanlord_version": null,
       "nmap": "mongodb",
       "nmap_method": "probed",
@@ -202,9 +234,9 @@
       "port": 11211,
       "actual": "memcached",
       "lanlord": "memcached",
-      "lanlord_guessed": true,
-      "lanlord_product": null,
-      "lanlord_version": null,
+      "lanlord_guessed": false,
+      "lanlord_product": "Memcached",
+      "lanlord_version": "1.6.47",
       "nmap": "memcached",
       "nmap_method": "probed",
       "nmap_product": "Memcached",
@@ -228,7 +260,7 @@
       "port": 1883,
       "actual": "mqtt",
       "lanlord": "mqtt",
-      "lanlord_guessed": true,
+      "lanlord_guessed": false,
       "lanlord_product": null,
       "lanlord_version": null,
       "nmap": "mosquitto version 2.1.4",
@@ -332,7 +364,7 @@
       "port": 8080,
       "actual": "http",
       "lanlord": "http",
-      "lanlord_guessed": true,
+      "lanlord_guessed": false,
       "lanlord_product": null,
       "lanlord_version": null,
       "nmap": "http-proxy",
@@ -343,21 +375,21 @@
   ],
   "grade": {
     "letter": "F",
-    "score": 30,
+    "score": 0,
     "reasons": [
       "Telnet remote login is reachable: 2 devices, minus 27 points (LL-001).",
+      "MongoDB database is reachable: 1 device, minus 20 points (LL-008).",
+      "Redis database is reachable: 1 device, minus 20 points (LL-009).",
       "FTP file transfer is reachable: 2 devices, minus 9 points (LL-002).",
       "MySQL or MariaDB database is reachable: 2 devices, minus 9 points (LL-006).",
-      "MongoDB database is reachable: 1 device, minus 7 points (LL-008).",
-      "Redis database is reachable: 1 device, minus 7 points (LL-009).",
-      "3 other rules took off another 11 points.",
+      "3 other rules took off another 21 points.",
       "A high severity finding limits the grade to C or lower."
     ],
     "counts": {
       "critical": 0,
-      "high": 1,
+      "high": 3,
       "info": 2,
-      "low": 4,
+      "low": 2,
       "medium": 6
     },
     "findings": [
@@ -389,6 +421,56 @@
             "id": "T1040",
             "title": "Network Sniffing",
             "url": "https://attack.mitre.org/techniques/T1040/"
+          }
+        ]
+      },
+      {
+        "rule_id": "LL-008",
+        "title": "MongoDB database is reachable",
+        "severity": "high",
+        "device_id": "mac:46:45:69:02:9e:4c",
+        "ip": "10.77.0.23",
+        "port": 27017,
+        "evidence": "TCP port 27017 is open and was identified as mongodb, reporting itself as \"MongoDB\".",
+        "why": "MongoDB does not require a login until access control is switched on. This scan did not test whether a login is required here, so it needs checking.",
+        "fix": "Set net.bindIp to 127.0.0.1, or limit access with a firewall, and set security.authorization to enabled.",
+        "references": [
+          {
+            "framework": "CIS Controls v8",
+            "id": "4.8",
+            "title": "Uninstall or Disable Unnecessary Services on Enterprise Assets and Software",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "MITRE ATT&CK",
+            "id": "T1213.006",
+            "title": "Data from Information Repositories: Databases",
+            "url": "https://attack.mitre.org/techniques/T1213/006/"
+          }
+        ]
+      },
+      {
+        "rule_id": "LL-009",
+        "title": "Redis database is reachable",
+        "severity": "high",
+        "device_id": "mac:e6:7b:e3:73:9a:ce",
+        "ip": "10.77.0.20",
+        "port": 6379,
+        "evidence": "TCP port 6379 is open and was identified as redis, with the response \"+PONG\".",
+        "why": "Redis is designed for trusted networks and has no password until one is configured. This scan did not test whether a password is required here, so it needs checking.",
+        "fix": "Bind Redis to 127.0.0.1, keep protected-mode on, and set up a password or ACL users.",
+        "references": [
+          {
+            "framework": "CIS Controls v8",
+            "id": "4.8",
+            "title": "Uninstall or Disable Unnecessary Services on Enterprise Assets and Software",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "MITRE ATT&CK",
+            "id": "T1213.006",
+            "title": "Data from Information Repositories: Databases",
+            "url": "https://attack.mitre.org/techniques/T1213/006/"
           }
         ]
       },
@@ -480,40 +562,15 @@
         ]
       },
       {
-        "rule_id": "LL-008",
-        "title": "MongoDB database is reachable (unconfirmed, based on port number)",
+        "rule_id": "LL-007",
+        "title": "PostgreSQL database is reachable",
         "severity": "medium",
-        "device_id": "mac:46:45:69:02:9e:4c",
-        "ip": "10.77.0.23",
-        "port": 27017,
-        "evidence": "TCP port 27017 is open; mongodb is assumed from the port number.",
-        "why": "MongoDB does not require a login until access control is switched on. This scan did not test whether a login is required here, so it needs checking.",
-        "fix": "Set net.bindIp to 127.0.0.1, or limit access with a firewall, and set security.authorization to enabled.",
-        "references": [
-          {
-            "framework": "CIS Controls v8",
-            "id": "4.8",
-            "title": "Uninstall or Disable Unnecessary Services on Enterprise Assets and Software",
-            "url": "https://www.cisecurity.org/controls/v8"
-          },
-          {
-            "framework": "MITRE ATT&CK",
-            "id": "T1213.006",
-            "title": "Data from Information Repositories: Databases",
-            "url": "https://attack.mitre.org/techniques/T1213/006/"
-          }
-        ]
-      },
-      {
-        "rule_id": "LL-009",
-        "title": "Redis database is reachable (unconfirmed, based on port number)",
-        "severity": "medium",
-        "device_id": "mac:e6:7b:e3:73:9a:ce",
-        "ip": "10.77.0.20",
-        "port": 6379,
-        "evidence": "TCP port 6379 is open; redis is assumed from the port number.",
-        "why": "Redis is designed for trusted networks and has no password until one is configured. This scan did not test whether a password is required here, so it needs checking.",
-        "fix": "Bind Redis to 127.0.0.1, keep protected-mode on, and set up a password or ACL users.",
+        "device_id": "mac:52:9e:ec:b1:ed:c4",
+        "ip": "10.77.0.21",
+        "port": 5432,
+        "evidence": "TCP port 5432 is open and was identified as postgresql, with the response \"TLS not offered\".",
+        "why": "A database normally needs to be reached only by the application that uses it. Leaving it open to the network allows password guessing from any device.",
+        "fix": "Set listen_addresses to 'localhost' in postgresql.conf, and restrict pg_hba.conf to the addresses that need access.",
         "references": [
           {
             "framework": "CIS Controls v8",
@@ -563,6 +620,31 @@
             "id": "T1557",
             "title": "Adversary-in-the-Middle",
             "url": "https://attack.mitre.org/techniques/T1557/"
+          }
+        ]
+      },
+      {
+        "rule_id": "LL-016",
+        "title": "MQTT smart-home messaging is not encrypted",
+        "severity": "medium",
+        "device_id": "mac:92:b3:e4:d2:f8:67",
+        "ip": "10.77.0.26",
+        "port": 1883,
+        "evidence": "TCP port 1883 is open and was identified as mqtt, with the response \"Connection without a password accepted\".",
+        "why": "MQTT carries smart-home readings and commands. Without TLS, other devices able to watch the traffic can read them along with any login.",
+        "fix": "Enable TLS on the broker (normally port 8883), require a username and password, and close port 1883.",
+        "references": [
+          {
+            "framework": "CIS Controls v8",
+            "id": "3.10",
+            "title": "Encrypt Sensitive Data in Transit",
+            "url": "https://www.cisecurity.org/controls/v8"
+          },
+          {
+            "framework": "MITRE ATT&CK",
+            "id": "T1040",
+            "title": "Network Sniffing",
+            "url": "https://attack.mitre.org/techniques/T1040/"
           }
         ]
       },
@@ -623,56 +705,6 @@
         ]
       },
       {
-        "rule_id": "LL-007",
-        "title": "PostgreSQL database is reachable (unconfirmed, based on port number)",
-        "severity": "low",
-        "device_id": "mac:52:9e:ec:b1:ed:c4",
-        "ip": "10.77.0.21",
-        "port": 5432,
-        "evidence": "TCP port 5432 is open; postgresql is assumed from the port number.",
-        "why": "A database normally needs to be reached only by the application that uses it. Leaving it open to the network allows password guessing from any device.",
-        "fix": "Set listen_addresses to 'localhost' in postgresql.conf, and restrict pg_hba.conf to the addresses that need access.",
-        "references": [
-          {
-            "framework": "CIS Controls v8",
-            "id": "4.8",
-            "title": "Uninstall or Disable Unnecessary Services on Enterprise Assets and Software",
-            "url": "https://www.cisecurity.org/controls/v8"
-          },
-          {
-            "framework": "MITRE ATT&CK",
-            "id": "T1213.006",
-            "title": "Data from Information Repositories: Databases",
-            "url": "https://attack.mitre.org/techniques/T1213/006/"
-          }
-        ]
-      },
-      {
-        "rule_id": "LL-016",
-        "title": "MQTT smart-home messaging is not encrypted (unconfirmed, based on port number)",
-        "severity": "low",
-        "device_id": "mac:92:b3:e4:d2:f8:67",
-        "ip": "10.77.0.26",
-        "port": 1883,
-        "evidence": "TCP port 1883 is open; mqtt is assumed from the port number.",
-        "why": "MQTT carries smart-home readings and commands. Without TLS, other devices able to watch the traffic can read them along with any login.",
-        "fix": "Enable TLS on the broker (normally port 8883), require a username and password, and close port 1883.",
-        "references": [
-          {
-            "framework": "CIS Controls v8",
-            "id": "3.10",
-            "title": "Encrypt Sensitive Data in Transit",
-            "url": "https://www.cisecurity.org/controls/v8"
-          },
-          {
-            "framework": "MITRE ATT&CK",
-            "id": "T1040",
-            "title": "Network Sniffing",
-            "url": "https://attack.mitre.org/techniques/T1040/"
-          }
-        ]
-      },
-      {
         "rule_id": "LL-013",
         "title": "SSH is running on a non-standard port",
         "severity": "info",
@@ -710,6 +742,7 @@
           }
         ]
       }
-    ]
+    ],
+    "accepted": []
   }
 }

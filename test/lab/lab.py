@@ -1,7 +1,11 @@
 #!/usr/bin/python3
 """Lanlord test lab: known devices on an isolated Docker network.
 
-  lab.py up | down | accuracy | speed | changes
+  lab.py up         build everything and start the devices
+  lab.py accuracy   compare results with the known services, and with Nmap
+  lab.py speed      time a /24 with up to 200 devices
+  lab.py changes    make known changes and check that they are reported
+  lab.py down       remove the lab
 
 Expected services are written down here, then confirmed against each
 container's own kernel socket table, so neither scanner grades itself.
@@ -49,8 +53,17 @@ def run(name, octet, image, args):
 
 def scanner(*cmd): return sh("docker", "exec", "ll-scanner", *cmd)
 
+def build():
+    """Compile Lanlord and the misbehaving device for Linux, then the lab image."""
+    arch = {"aarch64": "arm64", "x86_64": "amd64"}[sh("docker", "info", "--format", "{{.Architecture}}").strip()]
+    env = dict(os.environ, CGO_ENABLED="0", GOOS="linux", GOARCH=arch)
+    for out, pkg in (("bin/lanlord-linux", "./cmd/lanlord"), ("test/lab/oddities/oddities", "./test/lab/oddities")):
+        subprocess.run(["go", "build", "-trimpath", "-o", out, pkg], cwd=ROOT, env=env, check=True)
+    sh("docker", "build", "-q", "-t", LAB, HERE)
+
 def up():
     down()
+    build()
     sh("docker", "network", "create", "--internal", "--subnet", CIDR, NET)
     with ThreadPoolExecutor(6) as ex:
         list(ex.map(lambda kv: run(kv[0], *kv[1][:3]), DEVICES.items()))
@@ -112,7 +125,7 @@ def save(name, data):
     print(json.dumps(data, indent=2))
 
 def accuracy():
-    runs = [lanlord() for _ in range(3)]
+    runs = [lanlord() for _ in range(5)]
     scan = runs[0][0]["scan"]
     found = [{h["ip"]: {s["port"]: s for s in h["services"]} for h in r[0]["scan"]["hosts"]} for r in runs]
     ports = scan["ports"]
@@ -171,12 +184,20 @@ def changes():
         sh("docker", "run", "-d", "--name", "ll-visitor", "--label", "lanlord-lab", "--network", NET, "--ip", ip(octet),
            "--mac-address", mac, LAB, "quiet")
     def bg(name, *cmd): sh("docker", "exec", "-d", f"ll-{name}", *cmd)
+    # A visitor left over from an interrupted run would still be in the
+    # neighbor table for up to a minute, and spoil the baseline.
+    sh("docker", "rm", "-f", "ll-visitor", check=False)
+    while any("REACHABLE" in scanner("ip", "neigh", "show", ip(o)) for o in (60, 61, 62)):
+        time.sleep(2)
     step("first scan (baseline)", [])
     for i in range(5): step(f"nothing changed, repeat {i + 1}", [])
     step("new device joins", [("device_joined", ip(60), 0)], lambda: device(60))
     step("port 8080 opens on quiet", [("port_opened", ip(30), 8080)], lambda: bg("quiet", "nc", "-lk", "-p", "8080", "-e", "true"))
     step("port 8080 closes on quiet", [("port_closed", ip(30), 8080)], lambda: sh("docker", "exec", "ll-quiet", "pkill", "nc"))
-    step("device leaves", [("device_left", ip(60), 0)], lambda: sh("docker", "rm", "-f", "ll-visitor"))
+    def leave():
+        sh("docker", "rm", "-f", "ll-visitor")
+        time.sleep(50)  # Linux trusts its last contact with a device for up to 45 seconds
+    step("device leaves", [("device_left", ip(60), 0)], leave)
     step("same device returns at a new address", [("device_returned", ip(61), 0)], lambda: device(61))
     def move(): sh("docker", "rm", "-f", "ll-visitor"); device(62)
     step("device changes address between scans", [("ip_changed", ip(62), 0)], move)

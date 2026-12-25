@@ -1,8 +1,8 @@
 {
-  "id": "20261224-232811-dd1ebd3c",
+  "id": "20261225-001041-32761c7b",
   "target": "10.77.0.0/24",
-  "started_at": "2026-12-24T23:28:11.564086567Z",
-  "finished_at": "2026-12-24T23:28:24.479069702Z",
+  "started_at": "2026-12-25T00:10:41.280668356Z",
+  "finished_at": "2026-12-25T00:10:55.73730881Z",
   "ports": [
     21,
     22,
@@ -110,7 +110,8 @@
       "mac": "0a:f7:c4:d0:92:d0",
       "random_mac": true,
       "gateway": false,
-      "latency_ms": 0.53,
+      "latency_ms": 0.12,
+      "silent": false,
       "services": [
         {
           "port": 22,
@@ -131,7 +132,8 @@
       "random_mac": true,
       "hostname": "ll-gateway.lanlord-lab",
       "gateway": true,
-      "latency_ms": 0.41,
+      "latency_ms": 0.12,
+      "silent": false,
       "services": [
         {
           "port": 80,
@@ -152,7 +154,8 @@
       "random_mac": true,
       "hostname": "ll-nas.lanlord-lab",
       "gateway": false,
-      "latency_ms": 0.11,
+      "latency_ms": 0.04,
+      "silent": false,
       "services": [
         {
           "port": 21,
@@ -195,7 +198,8 @@
       "random_mac": true,
       "hostname": "ll-legacy.lanlord-lab",
       "gateway": false,
-      "latency_ms": 0.21,
+      "latency_ms": 0.1,
+      "silent": false,
       "services": [
         {
           "port": 23,
@@ -224,14 +228,16 @@
       "random_mac": true,
       "hostname": "ll-redis.lanlord-lab",
       "gateway": false,
-      "latency_ms": 0.08,
+      "latency_ms": 0.06,
+      "silent": false,
       "services": [
         {
           "port": 6379,
           "protocol": "tcp",
           "state": "open",
           "name": "redis",
-          "guessed": true,
+          "guessed": false,
+          "banner": "+PONG",
           "tls": false
         }
       ]
@@ -242,14 +248,17 @@
       "random_mac": true,
       "hostname": "ll-postgres.lanlord-lab",
       "gateway": false,
-      "latency_ms": 0.06,
+      "latency_ms": 0.03,
+      "silent": false,
       "services": [
         {
           "port": 5432,
           "protocol": "tcp",
           "state": "open",
           "name": "postgresql",
-          "guessed": true,
+          "guessed": false,
+          "product": "PostgreSQL",
+          "banner": "TLS not offered",
           "tls": false
         }
       ]
@@ -260,7 +269,8 @@
       "random_mac": true,
       "hostname": "ll-mariadb.lanlord-lab",
       "gateway": false,
-      "latency_ms": 0.09,
+      "latency_ms": 0.06,
+      "silent": false,
       "services": [
         {
           "port": 3306,
@@ -282,13 +292,15 @@
       "hostname": "ll-mongo.lanlord-lab",
       "gateway": false,
       "latency_ms": 0.06,
+      "silent": false,
       "services": [
         {
           "port": 27017,
           "protocol": "tcp",
           "state": "open",
           "name": "mongodb",
-          "guessed": true,
+          "guessed": false,
+          "product": "MongoDB",
           "tls": false
         }
       ]
@@ -299,14 +311,18 @@
       "random_mac": true,
       "hostname": "ll-memcache.lanlord-lab",
       "gateway": false,
-      "latency_ms": 0.06,
+      "latency_ms": 0.05,
+      "silent": false,
       "services": [
         {
           "port": 11211,
           "protocol": "tcp",
           "state": "open",
           "name": "memcached",
-          "guessed": true,
+          "guessed": false,
+          "product": "Memcached",
+          "version": "1.6.47",
+          "banner": "VERSION 1.6.47",
           "tls": false
         }
       ]
@@ -317,7 +333,8 @@
       "random_mac": true,
       "hostname": "ll-registry.lanlord-lab",
       "gateway": false,
-      "latency_ms": 0.07,
+      "latency_ms": 0.05,
+      "silent": false,
       "services": [
         {
           "port": 5000,
@@ -336,14 +353,16 @@
       "random_mac": true,
       "hostname": "ll-mqtt.lanlord-lab",
       "gateway": false,
-      "latency_ms": 0.06,
+      "latency_ms": 0.05,
+      "silent": false,
       "services": [
         {
           "port": 1883,
           "protocol": "tcp",
           "state": "open",
           "name": "mqtt",
-          "guessed": true,
+          "guessed": false,
+          "banner": "Connection without a password accepted",
           "tls": false
         }
       ]
@@ -354,7 +373,8 @@
       "random_mac": true,
       "hostname": "ll-quiet.lanlord-lab",
       "gateway": false,
-      "latency_ms": 0.51,
+      "latency_ms": 0.05,
+      "silent": false,
       "services": []
     },
     {
@@ -364,6 +384,7 @@
       "hostname": "ll-stealth.lanlord-lab",
       "gateway": false,
       "latency_ms": 0,
+      "silent": true,
       "services": []
     },
     {
@@ -372,7 +393,8 @@
       "random_mac": true,
       "hostname": "ll-oddities.lanlord-lab",
       "gateway": false,
-      "latency_ms": 0.08,
+      "latency_ms": 0.1,
+      "silent": false,
       "services": [
         {
           "port": 21,
@@ -433,10 +455,20 @@
           "protocol": "tcp",
           "state": "open",
           "name": "http",
-          "guessed": true,
+          "guessed": false,
+          "banner": "HTTP/1.1 200 OK",
           "tls": false
         }
       ]
+    },
+    {
+      "ip": "10.77.0.62",
+      "mac": "02:42:0a:4d:00:3c",
+      "random_mac": true,
+      "gateway": false,
+      "latency_ms": 0,
+      "silent": true,
+      "services": []
     },
     {
       "ip": "10.77.0.250",
@@ -445,6 +477,7 @@
       "hostname": "scanner",
       "gateway": false,
       "latency_ms": 0,
+      "silent": false,
       "services": []
     }
   ]

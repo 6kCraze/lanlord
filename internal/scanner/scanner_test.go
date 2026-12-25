@@ -97,6 +97,9 @@ func TestScan(t *testing.T) {
 	if !phone.RandomMAC || phone.Vendor != "" || phone.Gateway {
 		t.Errorf("phone: %+v", phone)
 	}
+	if router.Silent || !phone.Silent || quiet.Silent {
+		t.Errorf("silent: router %v, phone %v, quiet %v", router.Silent, phone.Silent, quiet.Silent)
+	}
 	if quiet.MAC != "" || self.MAC != "3c:07:54:00:00:05" || self.Vendor != "Apple" {
 		t.Errorf("quiet: %+v, self: %+v", quiet, self)
 	}
@@ -322,5 +325,44 @@ func TestBlockedByThisComputer(t *testing.T) {
 	}
 	if _, err := (&fakeNet{}).scanner().Scan(t.Context(), opts, nil); err != nil {
 		t.Errorf("nobody home: got %v", err)
+	}
+}
+
+// Found in the test lab: after changing address, a device was listed twice.
+func TestSameMACAtTwoAddresses(t *testing.T) {
+	const mac = "b8:27:eb:00:00:09"
+	f := &fakeNet{
+		refuses: map[string]bool{"192.168.1.10": true, "192.168.1.11": true},
+		arp: map[netip.Addr]neighbor{
+			netip.MustParseAddr("192.168.1.9"):  {mac, true}, // silent leftover
+			netip.MustParseAddr("192.168.1.10"): {mac, true},
+			netip.MustParseAddr("192.168.1.11"): {mac, true}, // a genuine second address
+		},
+	}
+	scan, err := f.scanner().Scan(t.Context(), model.ScanOptions{Target: "192.168.1.8/29", Ports: []int{22}}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(scan.Hosts) != 2 || scan.Hosts[0].IP != "192.168.1.10" || scan.Hosts[1].IP != "192.168.1.11" {
+		t.Errorf("hosts %+v", scan.Hosts)
+	}
+}
+
+// Found on a real network: a phone fell asleep halfway through a scan.
+func TestUnansweredPorts(t *testing.T) {
+	s := (&fakeNet{}).scanner()
+	s.dial = func(_ context.Context, _, address string) (net.Conn, error) {
+		if address == "192.168.1.9:443" || address == "192.168.1.9:22" {
+			return nil, &net.OpError{Op: "dial", Err: syscall.ECONNREFUSED}
+		}
+		return nil, context.DeadlineExceeded
+	}
+	scan, err := s.Scan(t.Context(), model.ScanOptions{Target: "192.168.1.9", Ports: []int{8080, 22, 80}}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := scan.Hosts[0]
+	if h.Silent || !slices.Equal(h.Unanswered, []int{80, 8080}) || h.Unknown(22) || !h.Unknown(80) {
+		t.Errorf("got %+v", h)
 	}
 }

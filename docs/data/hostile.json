@@ -10,7 +10,7 @@
     "tool": "nmap -sV",
     "port": 21,
     "seconds": 0.3,
-    "peak_mb": 67,
+    "peak_mb": 90,
     "result": "finished"
   },
   {
@@ -31,28 +31,28 @@
     "tool": "lanlord",
     "port": 25,
     "seconds": 0.1,
-    "peak_mb": null,
+    "peak_mb": 1,
     "result": "finished"
   },
   {
     "tool": "nmap -sV",
     "port": 25,
     "seconds": 25.0,
-    "peak_mb": 809,
+    "peak_mb": 828,
     "result": "stopped at 25s limit"
   },
   {
     "tool": "lanlord",
     "port": 80,
-    "seconds": 0.0,
-    "peak_mb": null,
+    "seconds": 0.1,
+    "peak_mb": 1,
     "result": "finished"
   },
   {
     "tool": "nmap -sV",
     "port": 80,
     "seconds": 0.3,
-    "peak_mb": 56,
+    "peak_mb": 41,
     "result": "finished"
   },
   {
@@ -65,36 +65,36 @@
   {
     "tool": "nmap -sV",
     "port": 443,
-    "seconds": 25.1,
+    "seconds": 25.0,
     "peak_mb": 41,
     "result": "stopped at 25s limit"
   },
   {
     "tool": "lanlord",
     "port": 3306,
-    "seconds": 0.1,
-    "peak_mb": 9,
+    "seconds": 0.0,
+    "peak_mb": 1,
     "result": "finished"
   },
   {
     "tool": "nmap -sV",
     "port": 3306,
-    "seconds": 0.2,
-    "peak_mb": 32,
+    "seconds": 0.3,
+    "peak_mb": 42,
     "result": "finished"
   },
   {
     "tool": "lanlord",
     "port": 8080,
     "seconds": 0.1,
-    "peak_mb": null,
+    "peak_mb": 2,
     "result": "finished"
   },
   {
     "tool": "nmap -sV",
     "port": 8080,
-    "seconds": 6.3,
-    "peak_mb": 99,
+    "seconds": 6.4,
+    "peak_mb": 104,
     "result": "finished"
   }
 ]

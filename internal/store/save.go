@@ -163,11 +163,28 @@ func previousScan(ctx context.Context, tx *sql.Tx, key string) (*model.Scan, err
 		resolved[d.Host.IP] = d.Host
 	}
 	for i := range scan.Hosts {
-		if h := &scan.Hosts[i]; h.MAC == "" {
+		h := &scan.Hosts[i]
+		if h.MAC == "" {
 			inheritMAC(h, resolved[h.IP])
 		}
+		// Compare with what a sleeping device last showed, or every port would
+		// seem to open when it wakes up.
+		keepUnknown(h, resolved[h.IP].Services)
 	}
 	return &scan, nil
+}
+
+// keepUnknown adds earlier services on ports whose state this scan could not
+// tell.
+func keepUnknown(h *model.Host, earlier []model.Service) {
+	services := slices.Clone(h.Services)
+	for _, s := range earlier {
+		if h.Unknown(s.Port) {
+			services = append(services, s)
+		}
+	}
+	slices.SortFunc(services, func(a, b model.Service) int { return a.Port - b.Port })
+	h.Services = services
 }
 
 func inheritMAC(h *model.Host, from model.Host) {
@@ -210,7 +227,23 @@ func insertScan(ctx context.Context, tx *sql.Tx, scan model.Scan) error {
 
 // upsertDevice leaves label, trusted and first_seen out of the update: the
 // first two belong to the user and the third must never move.
+//
+// The last known name, and services on ports that did not answer this time, are
+// kept: a sleeping phone is still the same phone.
 func upsertDevice(ctx context.Context, tx *sql.Tx, h model.Host, scan model.Scan) error {
+	var stored string
+	var last model.Host
+	err := tx.QueryRowContext(ctx, `SELECT host FROM devices WHERE id = ?`, h.DeviceID()).Scan(&stored)
+	if err == nil {
+		err = json.Unmarshal([]byte(stored), &last)
+	}
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return err
+	}
+	keepUnknown(&h, last.Services)
+	if h.Hostname == "" {
+		h.Hostname = last.Hostname
+	}
 	host, err := json.Marshal(h)
 	if err != nil {
 		return err

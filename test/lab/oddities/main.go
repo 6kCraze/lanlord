@@ -34,8 +34,8 @@ func main() {
 		time.Sleep(time.Second)
 	})
 	serve(":443", func(c net.Conn) { time.Sleep(30 * time.Second) }) // accepts, then silence
-	serve(":3306", func(c net.Conn) {})                               // accepts, hangs up
-	serve(":8080", func(c net.Conn) { // valid HTTP, hostile title
+	serve(":3306", func(c net.Conn) {})                              // accepts, hangs up
+	serve(":8080", func(c net.Conn) {                                // valid HTTP, hostile title
 		c.Read(make([]byte, 1024))
 		c.Write([]byte("HTTP/1.1 200 OK\r\nServer: \x1b]0;owned\x07evil/6.6\r\nContent-Type: text/html\r\nConnection: close\r\n\r\n<title><img src=x onerror=alert(1)></title>"))
 	})

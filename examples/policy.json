@@ -1,0 +1,16 @@
+{
+  "exceptions": [
+    {
+      "rule": "LL-017",
+      "device": "192.168.50.20",
+      "accept": true,
+      "reason": "The hallway printer has to be reachable by everyone at home."
+    },
+    {
+      "rule": "LL-003",
+      "severity": "info",
+      "reason": "File sharing is limited to the NAS, which requires a password.",
+      "expires": "2027-06-30"
+    }
+  ]
+}

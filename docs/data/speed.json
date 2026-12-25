@@ -1,0 +1,82 @@
+[
+  {
+    "tool": "lanlord",
+    "rate_per_sec": 500,
+    "devices": 15,
+    "found": 15,
+    "seconds": 12.9
+  },
+  {
+    "tool": "lanlord",
+    "rate_per_sec": 2000,
+    "devices": 15,
+    "found": 15,
+    "seconds": 16.0
+  },
+  {
+    "tool": "nmap",
+    "devices": 15,
+    "found": 15,
+    "seconds": 4.0
+  },
+  {
+    "tool": "lanlord",
+    "rate_per_sec": 500,
+    "devices": 50,
+    "found": 50,
+    "seconds": 17.5
+  },
+  {
+    "tool": "lanlord",
+    "rate_per_sec": 2000,
+    "devices": 50,
+    "found": 50,
+    "seconds": 13.2
+  },
+  {
+    "tool": "nmap",
+    "devices": 50,
+    "found": 50,
+    "seconds": 3.7
+  },
+  {
+    "tool": "lanlord",
+    "rate_per_sec": 500,
+    "devices": 100,
+    "found": 100,
+    "seconds": 25.7
+  },
+  {
+    "tool": "lanlord",
+    "rate_per_sec": 2000,
+    "devices": 100,
+    "found": 100,
+    "seconds": 11.0
+  },
+  {
+    "tool": "nmap",
+    "devices": 100,
+    "found": 100,
+    "seconds": 3.7
+  },
+  {
+    "tool": "lanlord",
+    "rate_per_sec": 500,
+    "devices": 200,
+    "found": 200,
+    "seconds": 42.8
+  },
+  {
+    "tool": "lanlord",
+    "rate_per_sec": 2000,
+    "devices": 200,
+    "found": 200,
+    "seconds": 16.0
+  },
+  {
+    "tool": "nmap",
+    "devices": 200,
+    "found": 200,
+    "seconds": 3.8
+  }
+]

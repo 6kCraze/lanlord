@@ -175,6 +175,8 @@ func comparePair(pair Pair, comparable map[int]bool, add func(model.Change)) {
 		case isOpen && !wasOpen:
 			c.Kind, c.After = model.PortOpened, serviceText(now)
 			c.Summary = fmt.Sprintf("Port %d (%s) opened on %s.", port, c.After, name)
+		case wasOpen && !isOpen && pair.Cur.Unknown(port):
+			continue // a sleeping phone has not closed its ports
 		case wasOpen && !isOpen:
 			c.Kind, c.Before = model.PortClosed, serviceText(old)
 			c.Summary = fmt.Sprintf("Port %d (%s) closed on %s.", port, c.Before, name)

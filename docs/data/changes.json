@@ -101,16 +101,11 @@
     "reported": [
       [
         "device_left",
-        "10.77.0.31",
-        0
-      ],
-      [
-        "device_left",
         "10.77.0.60",
         0
       ]
     ],
-    "correct": false
+    "correct": true
   },
   {
     "action": "same device returns at a new address",
@@ -124,16 +119,11 @@
     "reported": [
       [
         "device_returned",
-        "10.77.0.31",
-        0
-      ],
-      [
-        "device_returned",
         "10.77.0.61",
         0
       ]
     ],
-    "correct": false
+    "correct": true
   },
   {
     "action": "device changes address between scans",
@@ -144,7 +134,13 @@
         0
       ]
     ],
-    "reported": [],
-    "correct": false
+    "reported": [
+      [
+        "ip_changed",
+        "10.77.0.62",
+        0
+      ]
+    ],
+    "correct": true
   }
 ]

@@ -4,6 +4,7 @@ package model
 
 import (
 	"context"
+	"slices"
 	"time"
 )
 
@@ -25,15 +26,24 @@ type Service struct {
 
 // Host is one device as seen by a single scan.
 type Host struct {
-	IP        string    `json:"ip"`
-	MAC       string    `json:"mac,omitempty"` // lower case, colon separated, zero padded
-	RandomMAC bool      `json:"random_mac"`    // locally administered address
-	Vendor    string    `json:"vendor,omitempty"`
-	Hostname  string    `json:"hostname,omitempty"`
-	Gateway   bool      `json:"gateway"`
-	LatencyMS float64   `json:"latency_ms"`
-	Services  []Service `json:"services"` // sorted by port, never nil
+	IP        string  `json:"ip"`
+	MAC       string  `json:"mac,omitempty"` // lower case, colon separated, zero padded
+	RandomMAC bool    `json:"random_mac"`    // locally administered address
+	Vendor    string  `json:"vendor,omitempty"`
+	Hostname  string  `json:"hostname,omitempty"`
+	Gateway   bool    `json:"gateway"`
+	LatencyMS float64 `json:"latency_ms"`
+	// Silent means no TCP attempt got any answer, not even a refusal: the
+	// device is asleep or firewalled, so its ports are unknown, not closed.
+	Silent bool `json:"silent"`
+	// Unanswered lists the ports that neither opened nor refused, for the same
+	// reason. Phones doze off in the middle of a scan. Empty when Silent.
+	Unanswered []int     `json:"unanswered,omitempty"`
+	Services   []Service `json:"services"` // sorted by port, never nil
 }
+
+// Unknown reports whether the scan failed to learn the state of a port it tried.
+func (h Host) Unknown(port int) bool { return h.Silent || slices.Contains(h.Unanswered, port) }
 
 // DeviceID identifies a device across scans: "mac:<mac>" when the MAC is
 // known, otherwise "ip:<ip>".
