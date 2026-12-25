@@ -1,0 +1,43 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go test -race -cover ./...
+      - run: go build -trimpath ./cmd/lanlord
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Formatting
+        run: test -z "$(gofmt -l .)"
+      - name: Module files are tidy
+        run: go mod tidy -diff
+      - name: Dashboard scripts parse
+        run: find internal/server/web -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Static analysis
+        run: go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+      - name: Known vulnerabilities
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+      - name: Short fuzz runs
+        run: |
+          go test ./internal/scanner -run '^$' -fuzz FuzzAnswers -fuzztime 20s
+          go test ./internal/scanner -run '^$' -fuzz FuzzParseNames -fuzztime 20s
